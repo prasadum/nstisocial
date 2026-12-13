@@ -15,7 +15,7 @@ button.accent{background:linear-gradient(135deg,#ff8a1e,#ff5f3d);border:none;col
 button.ghost{background:transparent}
 button.big{padding:11px 18px;font-weight:600;font-size:15px}
 .topbar{display:flex;align-items:center;gap:16px;padding:8px 14px;background:#0b1020;border-bottom:1px solid var(--line);height:54px}
-.brand{font-size:16px;white-space:nowrap}.brand b{color:var(--acc)}.bolt{color:#ffc300}
+.brand{font-size:16px;white-space:nowrap}.brand b{color:var(--acc)}
 .ver{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:1px 7px;margin-left:8px}
 .modes{display:flex;background:var(--panel);border-radius:10px;padding:3px;margin:0 auto}
 .mode{border:none;background:transparent;padding:6px 18px}
@@ -53,7 +53,7 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .th.off img{opacity:.25;filter:grayscale(1)}
 .th.bg{border-color:#ffc300}
-.th .x,.th .star{position:absolute;top:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0;border:none}
+.th .x,.th .star{position:absolute;top:2px;min-width:20px;height:20px;border-radius:10px;background:rgba(0,0,0,.65);color:#fff;font-size:10.5px;font-weight:700;line-height:20px;text-align:center;padding:0 4px;border:none}
 .th .x{right:2px}.th .star{left:2px}.th.bg .star{color:#ffc300}
 .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .sw{height:34px;border-radius:7px;cursor:pointer;border:2px solid transparent;position:relative;overflow:hidden}
@@ -95,19 +95,38 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
 .clip input.cap{margin-top:5px}
 .vidhold{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden}
 .vidhold video{width:2px;height:2px}
+.editbar{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.erow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.erow button{padding:5px 10px;font-size:13px}
+.erow button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.erow button:disabled{opacity:.45;cursor:default}
+.etitle{color:#fff;margin-right:2px}
+.ehint,.ehint2{color:var(--muted);font-size:12px;flex:1;min-width:220px}
+.insp{border-top:1px dashed var(--line);padding-top:6px}
+.insp .en{color:var(--acc);margin-right:4px}
+.ef{display:flex;align-items:center;gap:5px;margin:0;color:var(--muted);font-size:12px}
+.ef select,.ef input[type=text]{width:auto;margin:0;padding:4px 6px}
+.ef.wide input[type=text]{width:190px}
+.ef input[type=range]{width:110px}
+.ev{color:var(--text);min-width:44px;font-size:12px}
+.pickph{display:flex;align-items:center;gap:5px;flex-wrap:wrap;width:100%}
+.pickph span{color:var(--muted);font-size:12px}
+.pickph img{width:38px;height:38px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent}
+.pickph img.on,.pickph button.on{border-color:var(--acc)}
+#view{touch-action:none}
 
 </style>
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="bolt">&#9889;</span> NSTI Calicut <b>Brand Studio</b><span class="ver">offline</span></div>
+  <div class="brand">NSTI Calicut <b>Brand Studio</b><span class="ver">offline</span></div>
   <div class="modes" role="tablist">
     <button class="mode on" data-mode="post">Post</button>
     <button class="mode" data-mode="gif">GIF</button>
     <button class="mode" data-mode="reel">Reel</button>
   </div>
   <div class="topactions">
-    <button id="btnSurprise" class="accent">&#10024; Surprise me</button>
+    <button id="btnSurprise" class="accent">Surprise me</button>
     <button id="btnIdeas">Ideas</button>
     <button id="btnHelp">Help</button>
   </div>
@@ -128,7 +147,7 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
 
     <details open>
       <summary>2. Photos</summary>
-      <p class="hint">Add institute photos once. They stay saved in this browser for next time. Click a photo to include or skip it, &#9733; sets the background photo.</p>
+      <p class="hint">Add institute photos once. They stay saved in this browser for next time. Click a photo to include or skip it, <i>BG</i> sets the background photo.</p>
       <div class="btnrow">
         <label class="filebtn">+ Add photos<input type="file" id="photoInput" accept="image/*" multiple></label>
         <button id="btnShuffle">Shuffle</button>
@@ -199,6 +218,8 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
         <label>Programme<input type="text" data-k="label" list="progList" maxlength="60"></label>
         <label>Label style<select data-k="labelStyle"><option value="badge">Badge</option><option value="ribbon">Corner ribbon</option><option value="tag">Side tag</option><option value="outline">Outline chip</option><option value="stamp">Round seal</option></select></label>
       </div>
+      <label>Label icon<select data-k="labelIcon"><option value="none">No icon (text only)</option><option value="bolt">Lightning bolt</option><option value="dot">Dot</option><option value="plug">Plug</option></select></label>
+      <p class="hint">Need more text? Use <i>Add text box</i> under the preview. Every part can be moved, resized, tilted and given a shape there.</p>
       <datalist id="progList">
         <option value="CITS Electrician"><option value="CTS Electrician"><option value="CTS Electrician Power Distribution"><option value="CITS Electrician Power Distribution">
       </datalist>
@@ -244,7 +265,7 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
         <label>Volume<input type="range" min="0.2" max="1" step="0.05" data-k="musicVol"></label>
       </div>
       <div class="btnrow">
-        <button id="btnPlayMusic">&#9654; Listen</button>
+        <button id="btnPlayMusic">Listen</button>
         <button id="btnNewTune">New tune</button>
         <button id="btnWav">Save music (WAV)</button>
       </div>
@@ -270,8 +291,21 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
 
   <section class="stagewrap">
     <div class="stage" id="stage"><canvas id="view"></canvas></div>
+    <div class="editbar" id="editbar">
+      <div class="erow">
+        <b class="etitle">Layout</b>
+        <button id="btnAddText">Add text box</button>
+        <button id="btnFrames">Edit collage frames</button>
+        <button id="btnUndo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button id="btnRedo" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <button id="btnShowHidden" hidden>Show hidden parts</button>
+        <button id="btnResetLayout" class="ghost" title="Put every part of this size back where the design places it">Reset layout</button>
+        <span class="ehint" id="ehint"></span>
+      </div>
+      <div class="erow insp" id="insp" hidden></div>
+    </div>
     <div class="transport">
-      <button id="btnPlay" title="Play / pause">&#9654;</button>
+      <button id="btnPlay" title="Play / pause">Play</button>
       <input type="range" id="scrub" min="0" max="1000" value="0">
       <span id="tlabel">0.0 s</span>
       <label class="chk small"><input type="checkbox" id="chkPreviewMusic"> Music in preview</label>
@@ -291,10 +325,11 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
     <h2>NSTI Calicut Brand Studio</h2>
     <ol>
       <li><b>Logos:</b> load the DGT, Skill India and ITI/NSTI logo files from the institute's approved copies. They stay saved in this browser.</li>
-      <li><b>Photos:</b> add institute photos. Click a photo to skip it, &#9733; makes it the faded background.</li>
+      <li><b>Photos:</b> add institute photos. Click a photo to skip it, <i>BG</i> makes it the faded background.</li>
       <li><b>Video clips:</b> add short videos, trim each with <i>Start here</i> and <i>End here</i>, and they play inside a frame between the photos in reels. Tick <i>Keep clip sound</i> to mix the clip's own audio over the music.</li>
       <li><b>Design:</b> pick a size, layout, theme and curves, or press <i>Surprise me</i> and <i>Ideas</i> for fresh looks.</li>
       <li><b>Text:</b> type the title, subtitle and programme label. Leave any box empty to hide it.</li>
+      <li><b>Layout:</b> in Post view, click any part of the design to move it. Drag a corner to resize it and the round handle to tilt it, and pick a shape behind it. <i>Add text box</i> adds extra text. Double-click the collage (or press <i>Edit collage frames</i>) to move, resize, merge or split single frames, choose each frame's photo, and Ctrl+drag to move the photo inside. Undo and Reset layout are next to it.</li>
       <li><b>Export:</b> PNG for a still post, GIF for a looping animation, Reel for a vertical video with music.</li>
     </ol>
     <p><b>Works offline.</b> Open this file in Chrome or Edge. Keep the window visible while a reel records; a 15 s reel takes about 15 s. Reels save as MP4 in current Chrome and Edge. An older browser saves WebM instead, which YouTube and VLC accept; update the browser to get MP4 for Instagram and WhatsApp.</p>
@@ -388,6 +423,20 @@ const TITLE_STYLES = [
   { id: 'swoosh', name: 'Underline swoosh' }, { id: 'twotone', name: 'Two-tone' }, { id: 'card', name: 'White card' },
   { id: 'retro', name: 'Retro shadow' }, { id: 'marker', name: 'Highlighter' }, { id: 'plain', name: 'Clean bold' }
 ];
+const SEC_SHAPES = [
+  { id: 'none', name: 'No shape' }, { id: 'rounded', name: 'Rounded box' }, { id: 'rect', name: 'Square box' }, { id: 'pill', name: 'Pill' },
+  { id: 'oval', name: 'Oval' }, { id: 'hex', name: 'Hexagon' }, { id: 'arch', name: 'Arch' }, { id: 'slant', name: 'Slanted' },
+  { id: 'blob', name: 'Soft blob' }, { id: 'burst', name: 'Seal burst' }, { id: 'ticket', name: 'Ticket' }
+];
+const SEC_FILLS = [
+  { id: 'glass', name: 'Frosted' }, { id: 'theme', name: 'Theme colours' }, { id: 'white', name: 'White' }, { id: 'accent', name: 'Accent' }, { id: 'outline', name: 'Outline only' }
+];
+const FRAME_SHAPES = [
+  { id: 'rect', name: 'Rectangle' }, { id: 'rounded', name: 'Rounded' }, { id: 'circle', name: 'Circle' }, { id: 'oval', name: 'Oval' },
+  { id: 'hex', name: 'Hexagon' }, { id: 'arch', name: 'Arch' }, { id: 'blob', name: 'Blob' }, { id: 'slant', name: 'Slanted' },
+  { id: 'diamond', name: 'Diamond' }, { id: 'polaroid', name: 'Polaroid' }, { id: 'film', name: 'Film strip (no photo)' }
+];
+const LABEL_ICONS = [{ id: 'none', name: 'No icon' }, { id: 'bolt', name: 'Lightning bolt' }, { id: 'dot', name: 'Dot' }, { id: 'plug', name: 'Plug' }];
 const FONTS = [
   { id: 'Segoe UI', css: '"Segoe UI", "Nirmala UI", Arial, sans-serif', w: 800 },
   { id: 'Arial Black', css: '"Arial Black", "Segoe UI Black", Arial, sans-serif', w: 900 },
@@ -416,7 +465,7 @@ const DEFAULTS = {
   gifMode: 'motion', gifDur: 3, gifFps: 12, gifWidth: 480,
   reelDur: 15, reelQ: '1080', transition: 'mixed', captions: '', clipPlace: 'mix', clipFrame: 'layout',
   musicSource: 'gen', music: 'pop', bpm: 120, musicVol: 0.8, seed: 20261212, audioLicence: '',
-  bgPhotoId: null
+  bgPhotoId: null, labelIcon: 'none', edits: null, texts: null
 };
 function themeById(id) { return THEMES.find(t => t.id === id) || THEMES[0]; }
 function sizeById(id) { return SIZES.find(t => t.id === id) || SIZES[0]; }
@@ -472,7 +521,8 @@ function buildD(st, assets, editor) {
     W: sz.W, H: sz.H, st, th, fontCss: f.css, fontW: f.w, logos,
     logoList: LOGO_SLOTS.filter(s => logos[s.id]), usedPhotos: used, bg, collagePhotos: coll,
     editor: !!editor, isLight: st.overlay === 'light', mn: Math.min(sz.W, sz.H), time: 0,
-    clips: (assets.clips || []).filter(c => c.use && c.end - c.start >= 0.3)
+    clips: (assets.clips || []).filter(c => c.use && c.end - c.start >= 0.3),
+    allPhotos: assets.photos || [], ed: (st.edits && st.edits[st.size]) || null, texts: Array.isArray(st.texts) ? st.texts : []
   };
 }
 
@@ -480,6 +530,11 @@ function rr(ctx, x, y, w, h, r) {
   r = Math.max(0, Math.min(r || 0, w / 2, h / 2));
   ctx.beginPath(); ctx.moveTo(x + r, y);
   ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function rrPath(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r || 0, w / 2, h / 2));
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 function drawCover(ctx, img, x, y, w, h, zoom = 1, px = 0, py = 0) {
@@ -878,6 +933,7 @@ function computeFrames(id, R, D) {
 function framePath(ctx, f, D) {
   switch (f.shape) {
     case 'circle': ctx.beginPath(); ctx.arc(f.x + f.w / 2, f.y + f.h / 2, Math.min(f.w, f.h) / 2, 0, TAU); break;
+    case 'oval': ctx.beginPath(); ctx.ellipse(f.x + f.w / 2, f.y + f.h / 2, f.w / 2, f.h / 2, 0, 0, TAU); break;
     case 'hex': {
       const cx = f.x + f.w / 2, cy = f.y + f.h / 2; ctx.beginPath();
       for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + i * Math.PI / 3; const x = cx + Math.cos(a) * f.rad, y = cy + Math.sin(a) * f.rad; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
@@ -932,25 +988,34 @@ function drawFrame(ctx, D, f, photo, k, zoom, pan) {
   ctx.restore();
   ctx.restore();
 }
-function drawCollage(ctx, D, R, ph, entryT) {
-  const frames = computeFrames(D.st.layout, R, D);
+function drawCollage(ctx, D, R, ph, entryT, framesIn) {
+  const frames = framesIn || computeFrames(D.st.layout, R, D);
   const P = D.collagePhotos; let pi = 0; let k = 0;
   frames.forEach((f, i) => {
     let photo = null;
-    if (f.shape !== 'film') { photo = P.length ? P[pi % P.length] : null; pi++; }
+    if (f.shape !== 'film') {
+      if (f.photoId) photo = D.allPhotos.find(p => p.id === f.photoId) || null;
+      if (!photo) photo = P.length ? P[pi % P.length] : null;
+      pi++;
+    }
     const kk = entryT == null ? 1 : clamp((entryT - 0.1 - k * 0.12) / 0.55, 0, 1); k++;
-    const zoom = 1.04 + 0.04 * Math.sin(ph * TAU + i * 1.3);
-    drawFrame(ctx, D, f, photo, kk, zoom, [0.25 * Math.sin(ph * TAU + i), 0.25 * Math.cos(ph * TAU + i)]);
+    if (f.user) {
+      const w = Math.sin(ph * TAU);
+      drawFrame(ctx, D, f, photo, kk, (f.zoom || 1) * (1 + 0.03 * w), [(f.px || 0) + 0.12 * w, (f.py || 0) + 0.06 * (1 - Math.cos(ph * TAU))]);
+    } else {
+      const zoom = 1.04 + 0.04 * Math.sin(ph * TAU + i * 1.3);
+      drawFrame(ctx, D, f, photo, kk, zoom, [0.25 * Math.sin(ph * TAU + i), 0.25 * Math.cos(ph * TAU + i)]);
+    }
   });
   return frames;
 }
 
 /* ---------- logos ---------- */
-function drawLogos(ctx, D, box, prog = 1) {
-  if (!box || box.h <= 0) return;
-  const { st, mn } = D;
+function logosGeom(D, box) {
+  if (!box || box.h <= 0) return null;
+  const { st } = D;
   const items = LOGO_SLOTS.map(s => ({ id: s.id, name: s.name, img: D.logos[s.id] })).filter(o => o.img || (D.editor && o.id !== 'extra'));
-  if (!items.length) return;
+  if (!items.length) return null;
   const pill = st.logoPill;
   let h = box.h * (pill ? 0.7 : 0.9);
   const ws = items.map(o => o.img ? h * o.img.width / o.img.height : h * 1.5);
@@ -965,6 +1030,11 @@ function drawLogos(ctx, D, box, prog = 1) {
   else if (st.logoAlign === 'right') px = box.x + box.w - pw;
   else px = box.x + (box.w - pw) / 2;
   const ph = box.h * (pill ? 1 : 0.95), py = box.y + (box.h - ph) / 2;
+  return { items, pill, h, ws, gap, padX, px, py, pw, ph, box: { x: px, y: py, w: pw, h: ph } };
+}
+function drawLogos(ctx, D, box, prog = 1) {
+  const G = logosGeom(D, box); if (!G) return;
+  const { mn } = D; const { items, pill, h, ws, gap, padX, px, py, pw, ph } = G;
   ctx.save();
   if (pill) {
     ctx.globalAlpha = clamp(prog * 2, 0, 1);
@@ -1160,21 +1230,41 @@ function drawTitleBlock(ctx, D, box, prog = 1, over) {
   ctx.restore();
 }
 function labelText(D) { let t = (D.st.label || '').trim(); if (D.st.upper) t = t.toUpperCase(); return t; }
-function drawLabel(ctx, D, box, prog = 1, align = 'center') {
-  const { st, th } = D; const text = labelText(D);
-  if (!st.labelOn || !text || !box || prog <= 0) return;
+function labelGeom(ctx, D, box, align = 'center') {
+  const { st } = D; const text = labelText(D);
+  if (!st.labelOn || !text || !box) return null;
   const style = ['badge', 'tag', 'outline'].includes(st.labelStyle) ? st.labelStyle : 'badge';
-  ctx.save(); ctx.globalAlpha *= clamp(prog * 2, 0, 1);
+  const icon = st.labelIcon && st.labelIcon !== 'none' ? st.labelIcon : null;
+  ctx.save();
   const h = box.h, fs = h * 0.46; setFont(ctx, D, fs, 700);
-  let tw = ctx.measureText(text).width; const maxTW = box.w * 0.86 - h; let f = tw > maxTW ? maxTW / tw : 1;
+  let tw = ctx.measureText(text).width; const maxTW = box.w * 0.86 - h; const f = tw > maxTW ? maxTW / tw : 1;
   const size = fs * f; setFont(ctx, D, size, 700); tw = ctx.measureText(text).width;
-  const icon = style !== 'outline', iw = icon ? h * 0.45 : 0;
+  ctx.restore();
+  const iw = icon ? h * 0.45 : 0;
   const w = tw + h * 0.9 + iw, x = align === 'left' ? box.x : box.x + (box.w - w) / 2, y = box.y;
+  return { text, style, icon, h, size, tw, iw, w, x, y, box: { x, y, w: w + (style === 'tag' ? h * 0.35 : 0), h } };
+}
+function labelIconPath(ctx, icon, x, y, h) {
+  if (icon === 'bolt') { boltPath(ctx, x, y + h * 0.2, h * 0.6); return; }
+  if (icon === 'plug') {
+    const s = h * 0.5, cx = x + s * 0.5, cy = y + h * 0.52; ctx.beginPath();
+    rrPath(ctx, cx - s * 0.36, cy - s * 0.32, s * 0.72, s * 0.5, s * 0.12);
+    ctx.rect(cx - s * 0.26, cy - s * 0.62, s * 0.12, s * 0.32); ctx.rect(cx + s * 0.14, cy - s * 0.62, s * 0.12, s * 0.32); ctx.rect(cx - s * 0.06, cy + s * 0.16, s * 0.12, s * 0.42); return;
+  }
+  ctx.beginPath(); ctx.arc(x + h * 0.2, y + h / 2, h * 0.11, 0, TAU);
+}
+function drawLabel(ctx, D, box, prog = 1, align = 'center') {
+  const { th } = D; if (prog <= 0) return;
+  const G = labelGeom(ctx, D, box, align); if (!G) return;
+  const { text, style, icon, h, size, iw, w, x, y } = G;
+  ctx.save(); ctx.globalAlpha *= clamp(prog * 2, 0, 1);
+  setFont(ctx, D, size, 700);
   const k = Ease.back(clamp(prog, 0, 1)); const cx = x + w / 2, cy = y + h / 2; ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-cx, -cy);
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-  if (style === 'badge') { ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = h * 0.3; ctx.fillStyle = th.a; rr(ctx, x, y, w, h, h / 2); ctx.fill(); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.fillStyle = th.d; boltPath(ctx, x + h * 0.38, y + h * 0.2, h * 0.6); ctx.fill(); ctx.fillStyle = th.d; ctx.fillText(text, x + h * 0.45 + iw, y + h * 0.53); }
-  else if (style === 'outline') { ctx.lineWidth = h * 0.07; ctx.strokeStyle = D.isLight ? th.p : th.a; ctx.fillStyle = rgba(th.d, D.isLight ? 0.05 : 0.35); rr(ctx, x, y, w, h, h / 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = D.isLight ? th.p : th.a; ctx.fillText(text, x + h * 0.45, y + h * 0.53); }
-  else { ctx.fillStyle = th.p; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w + h * 0.35, y + h / 2); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + h * 0.4, y + h / 2, h * 0.11, 0, TAU); ctx.fill(); ctx.fillText(text, x + h * 0.45 + iw, y + h * 0.53); }
+  const tx = x + h * 0.45 + iw;
+  if (style === 'badge') { ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = h * 0.3; ctx.fillStyle = th.a; rr(ctx, x, y, w, h, h / 2); ctx.fill(); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.fillStyle = th.d; if (icon) { labelIconPath(ctx, icon, x + h * 0.38, y, h); ctx.fill(); } ctx.fillText(text, tx, y + h * 0.53); }
+  else if (style === 'outline') { const c = D.isLight ? th.p : th.a; ctx.lineWidth = h * 0.07; ctx.strokeStyle = c; ctx.fillStyle = rgba(th.d, D.isLight ? 0.05 : 0.35); rr(ctx, x, y, w, h, h / 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = c; if (icon) { labelIconPath(ctx, icon, x + h * 0.38, y, h); ctx.fill(); } ctx.fillText(text, tx, y + h * 0.53); }
+  else { ctx.fillStyle = th.p; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w + h * 0.35, y + h / 2); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffffff'; if (icon) { labelIconPath(ctx, icon, x + h * 0.38, y, h); ctx.fill(); } ctx.fillText(text, tx, y + h * 0.53); }
   ctx.restore();
 }
 function drawCornerRibbon(ctx, D, prog = 1) {
@@ -1228,23 +1318,6 @@ function drawScrim(ctx, D, b) {
 }
 
 /* ---------- scenes ---------- */
-function scenePost(ctx, D, ph, entryT) {
-  const { st } = D; const L = computeLayout(D); D.ph = ph;
-  const kb = { z: 1.07 + 0.04 * Math.sin(ph * TAU), x: 0.35 * Math.sin(ph * TAU), y: 0.25 * Math.cos(ph * TAU), ph };
-  drawBackground(ctx, D, D.bg, kb);
-  drawShapes(ctx, D, ph);
-  const e = entryT == null ? null : entryT;
-  drawCollage(ctx, D, L.collage, ph, e);
-  if (st.labelStyle === 'stamp') { const r = D.mn * 0.12; drawSeal(ctx, D, L.collage.x + L.collage.w - r * 0.55, L.collage.y + r * 0.65, r, e == null ? 1 : (e - 0.8) / 0.6); }
-  drawScrim(ctx, D, L.scrim);
-  drawSparkles(ctx, D, ph);
-  drawLogos(ctx, D, L.logos, e == null ? 1 : e / 0.9);
-  drawLabel(ctx, D, L.label, e == null ? 1 : (e - 0.4) / 0.5, L.align);
-  drawTitleBlock(ctx, D, L.title, e == null ? 1 : (e - 0.3) / 0.8, { align: L.align });
-  drawFooter(ctx, D, L.footer, e == null ? 1 : (e - 0.6) / 0.5);
-  drawCornerRibbon(ctx, D, e == null ? 1 : (e - 0.9) / 0.5);
-  return L;
-}
 function sceneIntro(ctx, D, lt, dur) {
   const { W, H, st, mn } = D; const port = H / W > 1.15, land = W / H > 1.25, m = mn * 0.06;
   const p = lt / dur; D.ph = D.time / 8;
@@ -1279,6 +1352,194 @@ function scenePhoto(ctx, D, lt, dur, sc) {
   drawCornerRibbon(ctx, D, 1);
   drawFooter(ctx, D, { x: 0, y: H - footH, w: W, h: footH }, 1);
 }
+/* ---------- editable layout: moved, scaled, tilted and shaped sections; user frames; text boxes ---------- */
+const SEC_NAMES = { logos: 'Logos', label: 'Programme label', title: 'Title', collage: 'Photo collage', footer: 'Footer', seal: 'Round seal' };
+function mkT(box, dx, dy, s, rotDeg) {
+  const ox = box.x + box.w / 2, oy = box.y + box.h / 2;
+  return { ox, oy, cx: ox + dx, cy: oy + dy, s: s || 1, rot: (rotDeg || 0) * Math.PI / 180 };
+}
+function applyT(ctx, T) { ctx.translate(T.cx, T.cy); if (T.rot) ctx.rotate(T.rot); if (T.s !== 1) ctx.scale(T.s, T.s); ctx.translate(-T.ox, -T.oy); }
+function tWorld(T, x, y) {
+  const dx = (x - T.ox) * T.s, dy = (y - T.oy) * T.s, c = Math.cos(T.rot), s = Math.sin(T.rot);
+  return [T.cx + dx * c - dy * s, T.cy + dx * s + dy * c];
+}
+function tLocal(T, X, Y) {
+  const dx = X - T.cx, dy = Y - T.cy, c = Math.cos(-T.rot), s = Math.sin(-T.rot);
+  return [T.ox + (dx * c - dy * s) / T.s, T.oy + (dx * s + dy * c) / T.s];
+}
+function secEdit(D, key) { return (D.ed && D.ed.sec && D.ed.sec[key]) || null; }
+function isMoved(e) { return !!(e && (e.dx || e.dy || e.rot || (e.s && e.s !== 1) || (e.shape && e.shape !== 'none'))); }
+function padBox(D, b, shape) {
+  if (!shape || shape === 'none') return b;
+  const p = Math.max(D.mn * 0.014, Math.min(b.w, b.h) * 0.14), px = shape === 'oval' || shape === 'burst' ? p + b.w * 0.1 : shape === 'hex' || shape === 'slant' || shape === 'ticket' ? p + Math.min(b.w * 0.12, b.h * 0.4) : p;
+  const py = shape === 'oval' || shape === 'burst' ? p + b.h * 0.18 : shape === 'arch' ? p + Math.min(b.h * 0.3, b.w * 0.2) : p;
+  return { x: b.x - px, y: b.y - (shape === 'arch' ? py : p), w: b.w + px * 2, h: b.h + p + (shape === 'arch' ? py : p) };
+}
+function shapePath(ctx, shape, b, seed) {
+  const { x, y, w, h } = b; ctx.beginPath();
+  switch (shape) {
+    case 'rect': ctx.rect(x, y, w, h); break;
+    case 'pill': rrPath(ctx, x, y, w, h, Math.min(w, h) / 2); break;
+    case 'oval': ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, TAU); break;
+    case 'hex': { const k = Math.min(w * 0.25, h * 0.45); ctx.moveTo(x + k, y); ctx.lineTo(x + w - k, y); ctx.lineTo(x + w, y + h / 2); ctx.lineTo(x + w - k, y + h); ctx.lineTo(x + k, y + h); ctx.lineTo(x, y + h / 2); ctx.closePath(); break; }
+    case 'arch': { const ry = Math.min(h * 0.5, w / 2); ctx.moveTo(x, y + h); ctx.lineTo(x, y + ry); ctx.ellipse(x + w / 2, y + ry, w / 2, ry, 0, Math.PI, TAU); ctx.lineTo(x + w, y + h); ctx.closePath(); break; }
+    case 'slant': { const k = Math.min(w * 0.12, h * 0.5); ctx.moveTo(x + k, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - k, y + h); ctx.lineTo(x, y + h); ctx.closePath(); break; }
+    case 'ticket': { const k = Math.min(w * 0.08, h * 0.3); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - k, y + h / 2); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x + k, y + h / 2); ctx.closePath(); break; }
+    case 'diamond': ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w, y + h / 2); ctx.lineTo(x + w / 2, y + h); ctx.lineTo(x, y + h / 2); ctx.closePath(); break;
+    case 'burst': { const n = 22, cx = x + w / 2, cy = y + h / 2; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * TAU, r = i % 2 ? 0.9 : 1; ctx.lineTo(cx + Math.cos(a) * w / 2 * r, cy + Math.sin(a) * h / 2 * r); } ctx.closePath(); break; }
+    case 'blob': {
+      const cx = x + w / 2, cy = y + h / 2, P = blobPts(0, 0, 1, seed || 77, 0, 9);
+      const Q = P.map(p => [cx + p[0] * w / 2 * 0.98, cy + p[1] * h / 2 * 0.98]);
+      smoothClosed(ctx, Q); break;
+    }
+    default: rrPath(ctx, x, y, w, h, Math.min(w, h) * 0.22);
+  }
+}
+function drawBacking(ctx, D, b, shape, fill, alpha = 1) {
+  if (!shape || shape === 'none' || alpha <= 0) return;
+  const { th, mn } = D; ctx.save(); ctx.globalAlpha *= clamp(alpha, 0, 1);
+  shapePath(ctx, shape, b, 77);
+  if (fill === 'outline') {
+    ctx.fillStyle = rgba(th.d, D.isLight ? 0.06 : 0.28); ctx.fill();
+    ctx.lineWidth = Math.max(2, mn * 0.006); ctx.strokeStyle = D.isLight ? th.p : th.a; ctx.stroke();
+  } else {
+    ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = mn * 0.025; ctx.shadowOffsetY = mn * 0.006;
+    if (fill === 'theme') { const g = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h); g.addColorStop(0, th.p); g.addColorStop(1, th.s); ctx.fillStyle = g; }
+    else if (fill === 'white') ctx.fillStyle = '#ffffff';
+    else if (fill === 'accent') ctx.fillStyle = th.a;
+    else ctx.fillStyle = D.isLight ? 'rgba(255,255,255,0.8)' : rgba(th.d, 0.62);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+function backedD(D, e) {
+  if (!e || !e.shape || e.shape === 'none') return D;
+  const f = e.fill || 'glass';
+  if (f === 'white' || f === 'accent') return Object.assign({}, D, { isLight: true });
+  if (f === 'theme') return Object.assign({}, D, { isLight: false });
+  return D;
+}
+/* frames saved by the user, as fractions of the collage box */
+function frameFromUser(fr, R, D, i) {
+  const f = { user: true, src: fr, idx: i, x: R.x + fr.x * R.w, y: R.y + fr.y * R.h, w: Math.max(4, fr.w * R.w), h: Math.max(4, fr.h * R.h), rot: (fr.rot || 0) * Math.PI / 180, photoId: fr.photo || null, zoom: fr.zoom || 1, px: fr.px || 0, py: fr.py || 0 };
+  const m = Math.min(f.w, f.h);
+  switch (fr.shape) {
+    case 'film': f.shape = 'film'; f.vertical = fr.vertical != null ? fr.vertical : f.h > f.w; break;
+    case 'rounded': f.shape = 'rect'; f.r = m * 0.2; break;
+    case 'polaroid': f.shape = 'rect'; f.polaroid = true; f.r = f.w * 0.02; break;
+    case 'circle': case 'oval': case 'arch': f.shape = fr.shape; f.r = m * 0.1; break;
+    case 'hex': f.shape = 'hex'; f.rad = m / 2; break;
+    case 'blob': f.shape = 'blob'; f.seed = fr.seed || 300 + i; break;
+    case 'slant': { const k = f.w * 0.14; f.shape = 'poly'; f.pts = [[f.x + k, f.y], [f.x + f.w, f.y], [f.x + f.w - k, f.y + f.h], [f.x, f.y + f.h]]; break; }
+    case 'diamond': f.shape = 'poly'; f.pts = [[f.x + f.w / 2, f.y], [f.x + f.w, f.y + f.h / 2], [f.x + f.w / 2, f.y + f.h], [f.x, f.y + f.h / 2]]; break;
+    case 'poly': f.shape = 'poly'; f.pts = (fr.pts || [[0, 0], [1, 0], [1, 1], [0, 1]]).map(p => [f.x + p[0] * f.w, f.y + p[1] * f.h]); break;
+    default: f.shape = 'rect'; f.r = D.st.frameRadius * m;
+  }
+  return f;
+}
+/* turn the current layout's frames into user frames, keeping the photo each one shows */
+function freezeFrames(D, R) {
+  const F = computeFrames(D.st.layout, R, D), P = D.collagePhotos; let pi = 0;
+  return F.map(f => {
+    const i = F.indexOf(f), r3 = v => Math.round(v * 1000) / 1000;
+    const o = { x: (f.x - R.x) / R.w, y: (f.y - R.y) / R.h, w: f.w / R.w, h: f.h / R.h, rot: Math.round((f.rot || 0) * 180 / Math.PI * 10) / 10, zoom: r3(1.04 + 0.04 * Math.sin(i * 1.3)), px: r3(0.25 * Math.sin(i)), py: r3(0.25 * Math.cos(i)), photo: null };
+    if (f.shape === 'film') { o.shape = 'film'; o.vertical = !!f.vertical; return o; }
+    const p = P.length ? P[pi % P.length] : null; pi++; o.photo = p ? p.id : null;
+    if (f.polaroid) o.shape = 'polaroid';
+    else if (f.shape === 'poly') { o.shape = 'poly'; o.pts = f.pts.map(q => [(q[0] - f.x) / f.w, (q[1] - f.y) / f.h]); }
+    else if (f.shape === 'blob') { o.shape = 'blob'; o.seed = f.seed; }
+    else if (['circle', 'hex', 'arch'].includes(f.shape)) o.shape = f.shape;
+    else o.shape = 'rect';
+    return o;
+  });
+}
+function userFrames(D) { const fz = D.ed && D.ed.frames && D.ed.frames[D.st.layout]; return Array.isArray(fz) ? fz : null; }
+function textBoxGeom(D, t) {
+  const w = (t.w || 0.7) * D.W, h = (t.h || 0.1) * D.H;
+  return { x: (t.x != null ? t.x : 0.5) * D.W - w / 2, y: (t.y != null ? t.y : 0.5) * D.H - h / 2, w, h };
+}
+/* everything on the post, where it sits, and how it is moved: used for drawing and for the editor */
+function postModel(ctx, D) {
+  const L = computeLayout(D), W = D.W, H = D.H, st = D.st, items = [], by = {};
+  const add = (key, box, extra) => {
+    if (!box || box.w <= 0 || box.h <= 0) return null;
+    const e = secEdit(D, key) || {};
+    if (e.hidden) return null;
+    const it = Object.assign({ kind: 'sec', key, name: SEC_NAMES[key], box, e, shape: e.shape || 'none', T: mkT(box, (e.dx || 0) * W, (e.dy || 0) * H, e.s || 1, e.rot || 0) }, extra || {});
+    it.hit = padBox(D, box, it.shape); items.push(it); by[key] = it; return it;
+  };
+  add('collage', L.collage);
+  if (st.labelOn && st.labelStyle === 'stamp' && labelText(D)) { const r = D.mn * 0.12; add('seal', { x: L.collage.x + L.collage.w - r * 1.55, y: L.collage.y - r * 0.35, w: r * 2, h: r * 2 }, { r }); }
+  const lg = logosGeom(D, L.logos); if (lg) add('logos', lg.box, { layoutBox: L.logos });
+  const lb = L.label ? labelGeom(ctx, D, L.label, L.align) : null; if (lb) add('label', lb.box, { layoutBox: L.label });
+  if (L.title) add('title', L.title);
+  if (st.footerStyle !== 'none' && L.footer && L.footer.h > 0) add('footer', L.footer);
+  const uf = userFrames(D), R = L.collage;
+  const frames = uf ? uf.map((fr, i) => frameFromUser(fr, R, D, i)) : computeFrames(st.layout, R, D);
+  D.texts.forEach((t, i) => {
+    if (!t || (!(t.text || '').trim() && !(t.sub || '').trim() && !D.editor)) return;
+    const box = textBoxGeom(D, t);
+    const it = { kind: 'text', key: t.id, idx: i, name: 'Text box', t, box, e: t, shape: t.shape || 'none', T: mkT(box, 0, 0, t.s || 1, t.rot || 0) };
+    it.hit = padBox(D, box, it.shape); items.push(it);
+  });
+  const noScrim = isMoved(secEdit(D, 'title')) || isMoved(secEdit(D, 'label'));
+  return { L, items, by, frames, R, userFrames: !!uf, noScrim };
+}
+function frameT(f) { const cx = f.x + f.w / 2, cy = f.y + f.h / 2; return { ox: cx, oy: cy, cx, cy, s: 1, rot: f.rot || 0 }; }
+function inBox(b, p, pad = 0) { return p[0] >= b.x - pad && p[0] <= b.x + b.w + pad && p[1] >= b.y - pad && p[1] <= b.y + b.h + pad; }
+/* topmost item under a point, in design units */
+function hitItem(M, X, Y, pad = 0) {
+  for (let i = M.items.length - 1; i >= 0; i--) { const it = M.items[i]; if (inBox(it.hit, tLocal(it.T, X, Y), pad / (it.T.s || 1))) return it; }
+  return null;
+}
+function hitFrame(M, X, Y) {
+  const c = M.by.collage; if (!c) return -1;
+  const p = tLocal(c.T, X, Y);
+  for (let i = M.frames.length - 1; i >= 0; i--) { const f = M.frames[i]; if (inBox(f, tLocal(frameT(f), p[0], p[1]))) return i; }
+  return -1;
+}
+function itemCorners(it) { const b = it.hit; return [[b.x, b.y], [b.x + b.w, b.y], [b.x + b.w, b.y + b.h], [b.x, b.y + b.h]].map(p => tWorld(it.T, p[0], p[1])); }
+function frameCorners(M, i) {
+  const c = M.by.collage, f = M.frames[i]; if (!c || !f) return null; const T = frameT(f);
+  return [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(p => { const q = tWorld(T, p[0], p[1]); return tWorld(c.T, q[0], q[1]); });
+}
+function withItem(ctx, D, it, prog, fn) {
+  if (!it) return;
+  ctx.save(); applyT(ctx, it.T);
+  drawBacking(ctx, D, it.hit, it.shape, it.e.fill, prog == null ? 1 : clamp(prog * 2, 0, 1));
+  fn(backedD(D, it.e)); ctx.restore();
+}
+function scenePost(ctx, D, ph, entryT) {
+  const M = postModel(ctx, D), L = M.L, by = M.by; D.ph = ph;
+  const kb = { z: 1.07 + 0.04 * Math.sin(ph * TAU), x: 0.35 * Math.sin(ph * TAU), y: 0.25 * Math.cos(ph * TAU), ph };
+  drawBackground(ctx, D, D.bg, kb);
+  drawShapes(ctx, D, ph);
+  const e = entryT == null ? null : entryT, P = (a, b) => e == null ? 1 : (e - a) / b;
+  withItem(ctx, D, by.collage, P(0, 0.6), D2 => drawCollage(ctx, D2, L.collage, ph, e, M.frames));
+  withItem(ctx, D, by.seal, P(0.8, 0.6), D2 => { const b = by.seal.box; drawSeal(ctx, D2, b.x + b.w / 2, b.y + b.h / 2, by.seal.r, P(0.8, 0.6)); });
+  if (!M.noScrim) drawScrim(ctx, D, L.scrim);
+  drawSparkles(ctx, D, ph);
+  withItem(ctx, D, by.logos, P(0, 0.9), D2 => drawLogos(ctx, D2, by.logos.layoutBox, P(0, 0.9)));
+  withItem(ctx, D, by.label, P(0.4, 0.5), D2 => drawLabel(ctx, D2, by.label.layoutBox, P(0.4, 0.5), L.align));
+  withItem(ctx, D, by.title, P(0.3, 0.8), D2 => drawTitleBlock(ctx, D2, L.title, P(0.3, 0.8), { align: L.align }));
+  withItem(ctx, D, by.footer, P(0.6, 0.5), D2 => drawFooter(ctx, D2, L.footer, P(0.6, 0.5)));
+  drawCornerRibbon(ctx, D, P(0.9, 0.5));
+  M.items.filter(it => it.kind === 'text').forEach(it => {
+    const t = it.t, pr = P(0.5, 0.7);
+    withItem(ctx, D, it, pr, D2 => {
+      if (!(t.text || '').trim() && !(t.sub || '').trim()) { drawPlaceholderText(ctx, D2, it.box); return; }
+      drawTitleBlock(ctx, D2, it.box, pr, { title: t.text || '', sub: t.sub || '', style: t.style || 'plain', align: 'center' });
+    });
+  });
+  L.M = M;
+  return L;
+}
+function drawPlaceholderText(ctx, D, b) {
+  ctx.save(); ctx.setLineDash([D.mn * 0.01, D.mn * 0.008]); ctx.lineWidth = Math.max(2, D.mn * 0.003); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.strokeRect(b.x, b.y, b.w, b.h);
+  ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(ctx, D, Math.min(b.h * 0.3, b.w * 0.06), 600);
+  ctx.fillText('Type your text', b.x + b.w / 2, b.y + b.h / 2); ctx.restore();
+}
+
 /* ---------- video clip scene ---------- */
 const CLIP_MAX = 15;
 function clipVideoTime(sc, lt) { return clamp(sc.vStart + lt, sc.vStart, Math.max(sc.vStart, sc.vEnd - 0.04)); }
@@ -1839,10 +2100,10 @@ const Music = (() => {
       <div class="ch"><b title="${c.name.replace(/"/g, '&quot;')}">${i + 1}. ${c.name.replace(/</g, '&lt;')}</b><span>${fmtS(c.dur)} s</span></div>
       <div class="trim"><span>Start</span><input type="number" class="cs" min="0" step="0.1" value="${fmtS(c.start)}"><button class="setS" title="Use the paused position as the start">Start here</button>
       <span>End</span><input type="number" class="ce" min="0" step="0.1" value="${fmtS(c.end)}"><button class="setE" title="Use the paused position as the end">End here</button></div>
-      <div class="ch"><span class="len">Uses ${fmtS(Math.min(c.end - c.start, CLIP_MAX_S))} s${clipSoftWarn(c)}</span><button class="pv">&#9654; Play trim</button></div>
+      <div class="ch"><span class="len">Uses ${fmtS(Math.min(c.end - c.start, CLIP_MAX_S))} s${clipSoftWarn(c)}</span><button class="pv">Play trim</button></div>
       <input type="text" class="cap" placeholder="Caption on this clip (optional)" value="${(c.caption || '').replace(/"/g, '&quot;')}">
       <div class="acts"><label class="chk"><input type="checkbox" class="cu" ${c.use ? 'checked' : ''}> Use</label><label class="chk"><input type="checkbox" class="csnd" ${c.sound ? 'checked' : ''}> Keep clip sound</label>
-      <button class="up" title="Move earlier">&#9650;</button><button class="dn" title="Move later">&#9660;</button><button class="x ghost">Remove</button></div></div>`).join('');
+      <button class="up" title="Move earlier">Earlier</button><button class="dn" title="Move later">Later</button><button class="x ghost">Remove</button></div></div>`).join('');
     updateClipTotal();
   }
   function bindClipUI() {
@@ -1903,7 +2164,7 @@ const Music = (() => {
         st[k] = v;
         if (k === 'music') { const s = Music.STYLES.find(x => x.id === v); if (s) { st.bpm = s.bpm; syncControls(); } }
         if (k === 'musicSource') $('#ownAudio').classList.toggle('show', v === 'file');
-        updateVals(); changed();
+        updateVals(); changed(); if (sel.length || frameMode) refreshInsp();
       });
     });
     $('#swatches').addEventListener('click', e => { const sw = e.target.closest('.sw'); if (!sw) return; st.theme = sw.dataset.theme; syncControls(); changed(); });
@@ -1940,6 +2201,7 @@ const Music = (() => {
     $('#kitInput').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importKit(f); });
     $('#btnReset').addEventListener('click', () => { if (!confirm('Reset all design and text settings to the defaults? Logos and photos stay.')) return; const keep = { bgPhotoId: st.bgPhotoId }; st = Object.assign({}, DEFAULTS, keep); syncControls(); changed(); });
     window.addEventListener('resize', () => { sizeView(); dirty = true; });
+    bindEditor();
     bindClipUI();
   }
   function updateVals() { $$('[data-v]').forEach(s => { const k = s.dataset.v; s.textContent = st[k] + (k === 'bpm' ? '' : ' s'); }); }
@@ -1954,7 +2216,7 @@ const Music = (() => {
     $$('#logoSlots .slot').forEach(el => { const c = assets.logos[el.dataset.slot]; $('.pv', el).innerHTML = c ? `<img src="${c.toDataURL('image/png')}" alt="">` : '<span>empty</span>'; });
   }
   function renderThumbs() {
-    $('#thumbs').innerHTML = assets.photos.map(p => `<div class="th ${p.use ? '' : 'off'} ${st.bgPhotoId === p.id ? 'bg' : ''}" data-id="${p.id}" title="Click to include or skip"><img src="${p.url}" alt=""><button class="star" title="Use as background">&#9733;</button><button class="x" title="Remove">&#10005;</button></div>`).join('') || '<p class="hint">No photos yet. Designs show coloured placeholders until you add some.</p>';
+    $('#thumbs').innerHTML = assets.photos.map(p => `<div class="th ${p.use ? '' : 'off'} ${st.bgPhotoId === p.id ? 'bg' : ''}" data-id="${p.id}" draggable="true" title="Click to include or skip. Drag onto a collage frame to place it there."><img src="${p.url}" alt="" draggable="false"><button class="star" title="Use as background">BG</button><button class="x" title="Remove">x</button></div>`).join('') || '<p class="hint">No photos yet. Designs show coloured placeholders until you add some.</p>';
   }
   function updateMusicLicence() {
     const el = $('#musicLicence'); if (!el) return;
@@ -1981,8 +2243,10 @@ const Music = (() => {
   function curDur() { return mode === 'gif' ? st.gifDur : mode === 'reel' ? Math.round(reelTotal() * 10) / 10 : 3; }
   function setMode(m) {
     mode = m; $$('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-    $('.transport').style.visibility = m === 'post' ? 'hidden' : 'visible';
-    stopListen(); pauseClips(); playing = false; $('#btnPlay').innerHTML = '&#9654;'; tNow = 0; dirty = true;
+    $('.transport').hidden = m === 'post'; $('#editbar').hidden = m !== 'post';
+    if (m !== 'post') { sel = []; frameMode = false; photoMode = false; if (drag) drag = null; }
+    stopListen(); pauseClips(); playing = false; $('#btnPlay').textContent = 'Play'; tNow = 0; dirty = true;
+    refreshInsp(); sizeView();
     if (m !== 'post') togglePlay();
   }
   function sizeView() {
@@ -1997,7 +2261,7 @@ const Music = (() => {
   }
   function togglePlay() {
     if (mode === 'post') return;
-    playing = !playing; $('#btnPlay').innerHTML = playing ? '&#10074;&#10074;' : '&#9654;';
+    playing = !playing; $('#btnPlay').textContent = playing ? 'Pause' : 'Play';
     if (playing) { if (tNow >= curDur() - 0.05) tNow = 0; if (mode === 'reel' && $('#chkPreviewMusic').checked) { tNow = 0; startListen(curDur()); } }
     else { stopListen(); pauseClips(); }
   }
@@ -2005,7 +2269,7 @@ const Music = (() => {
     const D = buildD(st, assets, true);
     vctx.setTransform(1, 0, 0, 1, 0, 0); vctx.imageSmoothingQuality = 'high';
     const dur = curDur();
-    if (mode === 'post') { vctx.setTransform(vScale, 0, 0, vScale, 0, 0); scenePost(vctx, D, 0, null); }
+    if (mode === 'post') { vctx.setTransform(vScale, 0, 0, vScale, 0, 0); const L = scenePost(vctx, D, 0, null); lastM = L.M; lastD = D; drawOverlay(D, lastM); }
     else if (mode === 'gif' && st.gifMode === 'motion') { vctx.setTransform(vScale, 0, 0, vScale, 0, 0); D.time = tNow; scenePost(vctx, D, (tNow % dur) / dur, null); }
     else {
       const TL = buildTimeline(D, mode === 'gif' ? dur : st.reelDur, mode === 'gif' ? 'gif' : 'reel'), tt = Math.min(tNow, TL.total - 0.001);
@@ -2028,6 +2292,353 @@ const Music = (() => {
     requestAnimationFrame(loop);
   }
 
+  /* ----- layout editor (post mode): move, resize, tilt, shapes, frames, text boxes ----- */
+  let sel = [], frameMode = false, photoMode = false, drag = null, guides = [], lastM = null, lastD = null, editOpen = false, endT = null;
+  const undoS = [], redoS = [];
+  const snapState = () => JSON.stringify({ edits: st.edits || null, texts: st.texts || null });
+  function restoreState(s) { const o = JSON.parse(s); st.edits = o.edits; st.texts = o.texts; }
+  function begin() { if (editOpen) return; undoS.push(snapState()); if (undoS.length > 80) undoS.shift(); redoS.length = 0; editOpen = true; updEditBtns(); }
+  function end() { clearTimeout(endT); if (!editOpen) return; editOpen = false; changed(); updEditBtns(); }
+  function endSoon() { clearTimeout(endT); endT = setTimeout(end, 700); }
+  function once(fn) { begin(); fn(); end(); refreshInsp(); dirty = true; }
+  function undo() { end(); if (!undoS.length) return; redoS.push(snapState()); restoreState(undoS.pop()); afterHistory(); }
+  function redo() { end(); if (!redoS.length) return; undoS.push(snapState()); restoreState(redoS.pop()); afterHistory(); }
+  function afterHistory() { saveSettings(); dirty = true; validateSel(); refreshInsp(); updEditBtns(); }
+  function edOf(create) {
+    if (!st.edits) { if (!create) return null; st.edits = {}; }
+    if (!st.edits[st.size]) { if (!create) return null; st.edits[st.size] = {}; }
+    return st.edits[st.size];
+  }
+  function secOf(key) { const ed = edOf(true); ed.sec = ed.sec || {}; return (ed.sec[key] = ed.sec[key] || {}); }
+  function textsArr() { if (!Array.isArray(st.texts)) st.texts = []; return st.texts; }
+  function textById(id) { return textsArr().find(t => t.id === id) || null; }
+  function framesArr() {
+    const ed = edOf(true); ed.frames = ed.frames || {};
+    if (!Array.isArray(ed.frames[st.layout])) { const { D, M } = getModel(); ed.frames[st.layout] = freezeFrames(D, M.R); }
+    return ed.frames[st.layout];
+  }
+  function getModel() { const D = buildD(st, assets, true); return { D, M: postModel(vctx, D) }; }
+  function resolve(M, r) {
+    if (!r) return null;
+    if (r.kind === 'frame') return M.frames[r.i] ? { kind: 'frame', i: r.i, f: M.frames[r.i] } : null;
+    if (r.kind === 'text') return M.items.find(it => it.kind === 'text' && it.key === r.id) || null;
+    return M.by[r.key] || null;
+  }
+  const refOf = it => it.kind === 'text' ? { kind: 'text', id: it.key } : { kind: 'sec', key: it.key };
+  const sameRef = (a, b) => a.kind === b.kind && (a.kind === 'frame' ? a.i === b.i : a.kind === 'text' ? a.id === b.id : a.key === b.key);
+  function validateSel() { if (!sel.length) return; const { M } = getModel(); sel = sel.filter(r => resolve(M, r)); if (sel.some(r => r.kind === 'frame') && !frameMode) sel = sel.filter(r => r.kind !== 'frame'); }
+  function cornersOf(M, r) { const x = resolve(M, r); if (!x) return null; return r.kind === 'frame' ? frameCorners(M, r.i) : itemCorners(x); }
+  function unitPx(D) { const r = view.getBoundingClientRect(); return r.width ? D.W / r.width : 1 / vScale; }
+  function toDesign(e, D) { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) / (r.width || 1) * D.W, (e.clientY - r.top) / (r.height || 1) * D.H]; }
+  function handlesFor(M, D, r) {
+    const c = cornersOf(M, r); if (!c) return null;
+    const u = unitPx(D), cx = (c[0][0] + c[2][0]) / 2, cy = (c[0][1] + c[2][1]) / 2;
+    const tm = [(c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2]; let vx = tm[0] - cx, vy = tm[1] - cy; const l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l;
+    return { c, center: [cx, cy], rot: [tm[0] + vx * 26 * u, tm[1] + vy * 26 * u], top: tm, r: 9 * u };
+  }
+  function frameLocal(M, f, X, Y) { const c = M.by.collage; const p = tLocal(c.T, X, Y); return tLocal(frameT(f), p[0], p[1]); }
+  function collLocal(M, X, Y) { return tLocal(M.by.collage.T, X, Y); }
+  function photoFor(fr, i, D) {
+    let p = fr.photo ? assets.photos.find(x => x.id === fr.photo) : null;
+    if (!p && D.collagePhotos.length) { let k = 0; const list = framesArr(); for (let j = 0; j < i; j++) if (list[j].shape !== 'film') k++; p = D.collagePhotos[k % D.collagePhotos.length]; }
+    return p;
+  }
+  function vals(r) {
+    if (r.kind === 'sec') { const e = secOf(r.key); return { dx: e.dx || 0, dy: e.dy || 0, s: e.s || 1, rot: e.rot || 0 }; }
+    if (r.kind === 'text') { const t = textById(r.id); return { x: t.x, y: t.y, s: t.s || 1, rot: t.rot || 0 }; }
+    const f = framesArr()[r.i]; return Object.assign({}, f);
+  }
+  view.addEventListener('pointerdown', e => {
+    if (mode !== 'post' || busy || e.button > 0) return;
+    const { D, M } = getModel(); const p = toDesign(e, D); lastD = D;
+    const one = sel.length === 1 ? sel[0] : null, H = one ? handlesFor(M, D, one) : null;
+    let type = null, ref = null;
+    if (H) {
+      if (Math.hypot(p[0] - H.rot[0], p[1] - H.rot[1]) <= H.r * 1.4) type = 'rotate';
+      else if (H.c.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) <= H.r * 1.4)) type = 'scale';
+      if (type) ref = one;
+    }
+    const wantPhoto = photoMode || e.ctrlKey || e.metaKey || e.altKey;
+    if (!ref) {
+      const fi = (frameMode || wantPhoto) && M.by.collage ? hitFrame(M, p[0], p[1]) : -1;
+      if (fi >= 0) { if (!frameMode) { frameMode = true; updFrameBtn(); } ref = { kind: 'frame', i: fi }; type = wantPhoto ? 'pan' : 'move'; }
+      else { const it = hitItem(M, p[0], p[1], 4 * unitPx(D)); if (it) { ref = refOf(it); type = 'move'; } }
+      if (!ref) { if (sel.length) { sel = []; refreshInsp(); } dirty = true; return; }
+      if (e.shiftKey) { const k = sel.findIndex(r => sameRef(r, ref)); if (k >= 0) { sel.splice(k, 1); refreshInsp(); dirty = true; return; } if (sel.length && sel[0].kind !== ref.kind) sel = []; sel.push(ref); }
+      else if (!sel.some(r => sameRef(r, ref))) sel = [ref];
+      refreshInsp();
+    }
+    if (type === 'pan' && sel.length > 1) sel = [ref];
+    begin();
+    if (ref.kind === 'frame') framesArr();
+    const fr0 = ref.kind === 'frame' ? M.frames[ref.i] : null;
+    const Hd = handlesFor(M, D, ref);
+    drag = { type, ref, p0: p, M, D, center: Hd ? Hd.center : p, f0: fr0, orig: sel.map(r => ({ r, v: vals(r) })), o: vals(ref), moved: false };
+    if (type === 'pan') { const fr = framesArr()[ref.i]; if ((fr.zoom || 1) < 1.15) { fr.zoom = 1.3; drag.o.zoom = 1.3; } }
+    try { view.setPointerCapture(e.pointerId); } catch (er) { }
+    e.preventDefault(); dirty = true;
+  });
+  view.addEventListener('pointermove', e => {
+    if (mode !== 'post') return;
+    if (!drag) { hoverCursor(e); return; }
+    const { D, M } = drag; const p = toDesign(e, D), dX = p[0] - drag.p0[0], dY = p[1] - drag.p0[1];
+    if (!drag.moved && Math.hypot(dX, dY) < 2 * unitPx(D)) return;
+    drag.moved = true; guides = [];
+    const W = D.W, Hh = D.H;
+    if (drag.type === 'move') {
+      let sx = 0, sy = 0;
+      if (drag.orig.length === 1 && drag.ref.kind !== 'frame') {
+        const it = resolve(M, drag.ref); if (it) {
+          const nx = it.T.cx + dX, ny = it.T.cy + dY, th = W * 0.012;
+          if (Math.abs(nx - W / 2) < th) { sx = W / 2 - nx; guides.push(['v', W / 2]); }
+          if (Math.abs(ny - Hh / 2) < th) { sy = Hh / 2 - ny; guides.push(['h', Hh / 2]); }
+        }
+      }
+      drag.orig.forEach(({ r, v }) => {
+        if (r.kind === 'sec') { const e2 = secOf(r.key); e2.dx = v.dx + (dX + sx) / W; e2.dy = v.dy + (dY + sy) / Hh; }
+        else if (r.kind === 'text') { const t = textById(r.id); t.x = v.x + (dX + sx) / W; t.y = v.y + (dY + sy) / Hh; }
+        else { const a = collLocal(M, ...drag.p0), b = collLocal(M, ...p), fr = framesArr()[r.i]; fr.x = v.x + (b[0] - a[0]) / M.R.w; fr.y = v.y + (b[1] - a[1]) / M.R.h; }
+      });
+    } else if (drag.type === 'scale') {
+      const r = drag.ref;
+      if (r.kind === 'frame') {
+        const f = drag.f0, q = frameLocal(M, f, p[0], p[1]), q0 = frameLocal(M, f, ...drag.p0), fcx = f.x + f.w / 2, fcy = f.y + f.h / 2;
+        let kx = Math.abs(q[0] - fcx) / Math.max(1, Math.abs(q0[0] - fcx)), ky = Math.abs(q[1] - fcy) / Math.max(1, Math.abs(q0[1] - fcy));
+        if (e.shiftKey || ['circle', 'hex'].includes(drag.o.shape)) kx = ky = Math.max(kx, ky);
+        const nw = Math.max(D.mn * 0.05, f.w * kx), nh = Math.max(D.mn * 0.05, f.h * ky), fr = framesArr()[r.i];
+        fr.w = nw / M.R.w; fr.h = nh / M.R.h; fr.x = (fcx - nw / 2 - M.R.x) / M.R.w; fr.y = (fcy - nh / 2 - M.R.y) / M.R.h;
+      } else {
+        const c = drag.center, d0 = Math.hypot(drag.p0[0] - c[0], drag.p0[1] - c[1]) || 1, d1 = Math.hypot(p[0] - c[0], p[1] - c[1]);
+        const s = clamp(drag.o.s * d1 / d0, 0.2, 4); if (r.kind === 'sec') secOf(r.key).s = Math.round(s * 100) / 100; else textById(r.id).s = Math.round(s * 100) / 100;
+      }
+    } else if (drag.type === 'rotate') {
+      const c = drag.center, a0 = Math.atan2(drag.p0[1] - c[1], drag.p0[0] - c[0]), a1 = Math.atan2(p[1] - c[1], p[0] - c[0]);
+      let rot = drag.o.rot + (a1 - a0) * 180 / Math.PI; rot = ((rot + 180) % 360 + 360) % 360 - 180;
+      const step = e.shiftKey ? 15 : 0; if (step) rot = Math.round(rot / step) * step; else if (Math.abs(rot) < 2.5) rot = 0;
+      rot = Math.round(rot * 10) / 10;
+      const r = drag.ref; if (r.kind === 'sec') secOf(r.key).rot = rot; else if (r.kind === 'text') textById(r.id).rot = rot; else framesArr()[r.i].rot = rot;
+    } else if (drag.type === 'pan') {
+      const f = drag.f0, fr = framesArr()[drag.ref.i], ph = photoFor(fr, drag.ref.i, D);
+      if (ph && ph.img) {
+        const q = frameLocal(M, f, p[0], p[1]), q0 = frameLocal(M, f, ...drag.p0), z = fr.zoom || 1;
+        const sc = Math.max(f.w / ph.img.width, f.h / ph.img.height) * z, ovx = Math.max(1, (ph.img.width * sc - f.w) / 2), ovy = Math.max(1, (ph.img.height * sc - f.h) / 2);
+        fr.px = clamp((drag.o.px || 0) + (q[0] - q0[0]) / ovx, -1, 1); fr.py = clamp((drag.o.py || 0) + (q[1] - q0[1]) / ovy, -1, 1);
+      }
+    }
+    dirty = true;
+  });
+  function finishDrag() { if (!drag) return; const moved = drag.moved; drag = null; guides = []; if (moved) end(); else { editOpen = false; if (undoS.length) restoreState(undoS.pop()); updEditBtns(); } refreshInsp(); dirty = true; }
+  view.addEventListener('pointerup', finishDrag);
+  view.addEventListener('pointercancel', finishDrag);
+  view.addEventListener('lostpointercapture', finishDrag);
+  view.addEventListener('dblclick', e => {
+    if (mode !== 'post') return; const { D, M } = getModel(); const p = toDesign(e, D);
+    if (!M.by.collage) return; const fi = hitFrame(M, p[0], p[1]);
+    if (fi >= 0) { frameMode = true; updFrameBtn(); sel = [{ kind: 'frame', i: fi }]; refreshInsp(); dirty = true; }
+  });
+  view.addEventListener('wheel', e => {
+    if (mode !== 'post') return; const { D, M } = getModel(); const p = toDesign(e, D);
+    const fi = M.by.collage ? hitFrame(M, p[0], p[1]) : -1;
+    if (fi < 0 || !(frameMode && sel.some(r => r.kind === 'frame' && r.i === fi))) return;
+    e.preventDefault(); begin(); const fr = framesArr()[fi]; fr.zoom = clamp(Math.round((fr.zoom || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08) * 100) / 100, 1, 4); endSoon(); syncInspVal('zoom', fr.zoom); dirty = true;
+  }, { passive: false });
+  function hoverCursor(e) {
+    if (busy) return; const { D, M } = getModel(); const p = toDesign(e, D); let cur = 'default';
+    const H = sel.length === 1 ? handlesFor(M, D, sel[0]) : null;
+    if (H && Math.hypot(p[0] - H.rot[0], p[1] - H.rot[1]) <= H.r * 1.4) cur = 'grab';
+    else if (H && H.c.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) <= H.r * 1.4)) cur = 'nwse-resize';
+    else if ((frameMode || e.ctrlKey) && M.by.collage && hitFrame(M, p[0], p[1]) >= 0) cur = (photoMode || e.ctrlKey || e.altKey) ? 'grab' : 'move';
+    else if (hitItem(M, p[0], p[1], 4 * unitPx(D))) cur = 'move';
+    view.style.cursor = cur;
+  }
+  view.addEventListener('dragover', e => { if (mode === 'post') e.preventDefault(); });
+  view.addEventListener('drop', e => {
+    if (mode !== 'post') return; e.preventDefault();
+    const id = ((e.dataTransfer && e.dataTransfer.getData('text/plain')) || '').replace(/^photo:/, ''); if (!assets.photos.some(p => p.id === id)) return;
+    const { D, M } = getModel(); const p = toDesign(e, D); const fi = M.by.collage ? hitFrame(M, p[0], p[1]) : -1;
+    if (fi < 0) { toast('Drop the photo onto a collage frame.'); return; }
+    once(() => { const fr = framesArr()[fi]; if (fr.shape === 'film') return; fr.photo = id; fr.px = 0; fr.py = 0; });
+    frameMode = true; updFrameBtn(); sel = [{ kind: 'frame', i: fi }]; refreshInsp();
+  });
+  document.addEventListener('keydown', e => {
+    if (mode !== 'post' || busy) return;
+    const tg = e.target && e.target.tagName; if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tg) || (e.target && e.target.isContentEditable)) return;
+    const k = e.key, ctl = e.ctrlKey || e.metaKey;
+    if (ctl && (k === 'z' || k === 'Z')) { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+    if (ctl && (k === 'y' || k === 'Y')) { e.preventDefault(); redo(); return; }
+    if (k === 'Escape') { if (sel.length) sel = []; else if (frameMode) { frameMode = false; updFrameBtn(); } refreshInsp(); dirty = true; return; }
+    if (!sel.length) return;
+    if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); deleteSel(); return; }
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (arrows[k]) {
+      e.preventDefault(); const st2 = e.shiftKey ? 0.02 : 0.003, [ax, ay] = arrows[k]; begin();
+      const { M } = getModel();
+      sel.forEach(r => {
+        if (r.kind === 'sec') { const e2 = secOf(r.key); e2.dx = (e2.dx || 0) + ax * st2; e2.dy = (e2.dy || 0) + ay * st2; }
+        else if (r.kind === 'text') { const t = textById(r.id); t.x += ax * st2; t.y += ay * st2; }
+        else { const fr = framesArr()[r.i]; fr.x += ax * st2 * lastWH().W / M.R.w; fr.y += ay * st2 * lastWH().H / M.R.h; }
+      });
+      endSoon(); dirty = true;
+    }
+  });
+  function lastWH() { const s = sizeById(st.size); return { W: s.W, H: s.H }; }
+  function deleteSel() {
+    if (!sel.length) return;
+    once(() => {
+      const fr = sel.filter(r => r.kind === 'frame').map(r => r.i).sort((a, b) => b - a);
+      if (fr.length) { const list = framesArr(); fr.forEach(i => list.splice(i, 1)); }
+      sel.filter(r => r.kind === 'text').forEach(r => { st.texts = textsArr().filter(t => t.id !== r.id); });
+      sel.filter(r => r.kind === 'sec').forEach(r => { secOf(r.key).hidden = true; });
+    });
+    const hid = sel.some(r => r.kind === 'sec'); sel = []; refreshInsp();
+    if (hid) toast('Part hidden. Use "Show hidden parts" or Undo to bring it back.');
+  }
+  function addText() {
+    const id = 't' + Date.now().toString(36) + Math.floor(Math.random() * 1e4);
+    const n = textsArr().length;
+    once(() => textsArr().push({ id, text: 'Your text here', sub: '', x: 0.5, y: clamp(0.5 + n * 0.08, 0.1, 0.9), w: 0.72, h: 0.09, s: 1, rot: 0, style: 'pill', shape: 'none', fill: 'glass' }));
+    if (mode !== 'post') setMode('post');
+    sel = [{ kind: 'text', id }]; refreshInsp();
+    const inp = $('#insp [data-f="text"]'); if (inp) { inp.focus(); try { inp.select(); } catch (e) { } }
+  }
+  function splitFrame(i, across) {
+    once(() => {
+      const list = framesArr(), f = list[i], { M } = getModel(), D = buildD(st, assets, true);
+      const g = (D.mn * 0.02) / (across ? M.R.w : M.R.h);
+      const a = Object.assign({}, f), b = Object.assign({}, f, { photo: null, px: 0, py: 0, zoom: 1 });
+      if (['circle', 'hex', 'poly'].includes(f.shape)) { a.shape = 'rect'; b.shape = 'rect'; delete a.pts; delete b.pts; }
+      if (across) { a.w = b.w = Math.max(0.02, f.w / 2 - g / 2); b.x = f.x + f.w / 2 + g / 2; }
+      else { a.h = b.h = Math.max(0.02, f.h / 2 - g / 2); b.y = f.y + f.h / 2 + g / 2; }
+      const used = new Set(list.map(x => x.photo).filter(Boolean)), spare = assets.photos.find(p => p.use && !used.has(p.id));
+      if (spare) b.photo = spare.id;
+      list.splice(i, 1, a, b);
+    });
+    sel = [{ kind: 'frame', i }, { kind: 'frame', i: i + 1 }]; refreshInsp();
+  }
+  function mergeFrames() {
+    const idx = sel.filter(r => r.kind === 'frame').map(r => r.i).sort((a, b) => a - b); if (idx.length < 2) return;
+    once(() => {
+      const list = framesArr(), fs = idx.map(i => list[i]);
+      const x0 = Math.min(...fs.map(f => f.x)), y0 = Math.min(...fs.map(f => f.y)), x1 = Math.max(...fs.map(f => f.x + f.w)), y1 = Math.max(...fs.map(f => f.y + f.h));
+      const first = fs.find(f => f.shape !== 'film') || fs[0];
+      const m = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, rot: 0, shape: ['poly', 'film'].includes(first.shape) ? 'rect' : first.shape, photo: first.photo || null, zoom: 1, px: 0, py: 0 };
+      if (first.seed) m.seed = first.seed;
+      for (let k = idx.length - 1; k >= 0; k--) list.splice(idx[k], 1);
+      list.splice(idx[0], 0, m);
+    });
+    sel = [{ kind: 'frame', i: idx[0] }]; refreshInsp();
+  }
+  function addFrame() {
+    let i = 0; once(() => { const list = framesArr(); list.push({ x: 0.3, y: 0.3, w: 0.4, h: 0.35, rot: 0, shape: 'rounded', photo: null, zoom: 1, px: 0, py: 0 }); i = list.length - 1; });
+    frameMode = true; updFrameBtn(); sel = [{ kind: 'frame', i }]; refreshInsp();
+  }
+  function moveFrame(i, d) {
+    const list = framesArr(), j = i + d; if (j < 0 || j >= list.length) return;
+    once(() => { const l = framesArr(); const t = l[i]; l[i] = l[j]; l[j] = t; });
+    sel = [{ kind: 'frame', i: j }]; refreshInsp();
+  }
+  function updFrameBtn() { const b = $('#btnFrames'); if (b) { b.classList.toggle('on', frameMode); b.textContent = frameMode ? 'Done with frames' : 'Edit collage frames'; } dirty = true; }
+  function updEditBtns() {
+    const u = $('#btnUndo'), r = $('#btnRedo'); if (u) u.disabled = !undoS.length; if (r) r.disabled = !redoS.length;
+    const ed = edOf(false), hid = !!(ed && ed.sec && Object.values(ed.sec).some(e => e && e.hidden)); const b = $('#btnShowHidden'); if (b) b.hidden = !hid;
+  }
+  const opt = (list, v) => list.map(o => `<option value="${o.id}"${o.id === v ? ' selected' : ''}>${o.name}</option>`).join('');
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function rng(f, label, min, max, step, v) { return `<label class="ef">${label}<input type="range" data-f="${f}" min="${min}" max="${max}" step="${step}" value="${v}"><span class="ev" data-ev="${f}">${f === 'rot' ? Math.round(v) + ' deg' : Math.round(v * 100) + '%'}</span></label>`; }
+  function syncInspVal(f, v) { const i = $(`#insp [data-f="${f}"]`); if (i) i.value = v; const s = $(`#insp [data-ev="${f}"]`); if (s) s.textContent = f === 'rot' ? Math.round(v) + ' deg' : Math.round(v * 100) + '%'; }
+  function refreshInsp() {
+    const box = $('#insp'), hint = $('#ehint'); if (!box) return;
+    validateSel(); updEditBtns(); updFrameBtn();
+    if (hint) hint.textContent = frameMode ? 'Frames: click a frame (Shift+click for more), drag to move, corner to resize, round handle to tilt. Ctrl+drag moves the photo inside, the mouse wheel zooms it. Drag a photo from the list onto a frame.'
+      : 'Click any part of the design to move it. Drag a corner to resize it and the round handle to tilt it. Double-click the collage to edit single frames.';
+    if (!sel.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false; const { M } = getModel(); let h = '';
+    const r = sel[0];
+    if (r.kind === 'frame') {
+      const list = edOf(false) && userFrames(buildD(st, assets, true)) || null;
+      const fr = list ? list[r.i] : null, f = M.frames[r.i];
+      const shape = fr ? fr.shape : (f.polaroid ? 'polaroid' : f.shape === 'poly' ? 'slant' : f.shape);
+      if (sel.length > 1) {
+        h = `<b class="en">${sel.length} frames</b><button data-a="merge">Merge into one</button><label class="ef">Shape<select data-f="shape">${opt(FRAME_SHAPES, '')}<option value="" selected>Change all to...</option></select></label><button data-a="del" class="ghost">Delete</button><button data-a="addframe">Add frame</button>`;
+      } else {
+        const z = fr ? fr.zoom || 1 : 1, rot = fr ? fr.rot || 0 : Math.round((f.rot || 0) * 180 / Math.PI);
+        const cur = fr ? fr.photo : f.photoId;
+        const ph = `<div class="pickph"><span>Photo:</span><button data-ph="" class="${cur ? '' : 'on'}">Auto</button>${assets.photos.map((p, k) => `<img src="${p.url}" data-ph="${p.id}" class="${cur === p.id ? 'on' : ''}" title="Photo ${k + 1}" alt="Photo ${k + 1}" draggable="false">`).join('')}</div>`;
+        h = `<b class="en">Frame ${r.i + 1} of ${M.frames.length}</b><label class="ef">Shape<select data-f="shape">${opt(FRAME_SHAPES, shape === 'poly' ? '' : shape)}${shape === 'poly' ? '<option value="" selected>Layout shape</option>' : ''}</select></label>`
+          + rng('rot', 'Tilt', -45, 45, 1, rot) + rng('zoom', 'Photo zoom', 1, 4, 0.05, z)
+          + `<button data-a="photo" class="${photoMode ? 'on' : ''}">${photoMode ? 'Moving photo' : 'Move photo'}</button><button data-a="split1">Split across</button><button data-a="split2">Split down</button><button data-a="fwd">Bring forward</button><button data-a="back">Send back</button><button data-a="addframe">Add frame</button><button data-a="del" class="ghost">Delete</button>` + ph;
+      }
+    } else if (sel.length > 1) {
+      h = `<b class="en">${sel.length} parts selected</b><span class="ehint2">Drag any of them to move them together.</span><button data-a="reset1">Put back</button>`;
+    } else if (r.kind === 'text') {
+      const t = textById(r.id) || {};
+      h = `<b class="en">Text box</b><label class="ef wide">Text<input type="text" data-f="text" maxlength="80" value="${esc(t.text)}"></label><label class="ef wide">Line 2<input type="text" data-f="sub" maxlength="100" value="${esc(t.sub)}" placeholder="optional"></label>`
+        + `<label class="ef">Style<select data-f="style">${opt(TITLE_STYLES, t.style || 'plain')}</select></label><label class="ef">Shape<select data-f="shape">${opt(SEC_SHAPES, t.shape || 'none')}</select></label><label class="ef">Fill<select data-f="fill">${opt(SEC_FILLS, t.fill || 'glass')}</select></label>`
+        + rng('s', 'Size', 0.2, 4, 0.01, t.s || 1) + rng('rot', 'Tilt', -180, 180, 1, t.rot || 0) + `<button data-a="dup">Duplicate</button><button data-a="del" class="ghost">Delete</button>`;
+    } else {
+      const it = resolve(M, r), e2 = (it && it.e) || {};
+      h = `<b class="en">${SEC_NAMES[r.key] || r.key}</b><label class="ef">Shape<select data-f="shape">${opt(SEC_SHAPES, e2.shape || 'none')}</select></label><label class="ef">Fill<select data-f="fill">${opt(SEC_FILLS, e2.fill || 'glass')}</select></label>`
+        + rng('s', 'Size', 0.2, 4, 0.01, e2.s || 1) + rng('rot', 'Tilt', -180, 180, 1, e2.rot || 0)
+        + (r.key === 'collage' ? `<button data-a="frames">Edit frames</button>` : '') + `<button data-a="reset1">Put back</button><button data-a="del" class="ghost">Hide</button>`;
+    }
+    box.innerHTML = h;
+  }
+  function applyField(f, raw) {
+    const num = ['s', 'rot', 'zoom'].includes(f), v = num ? parseFloat(raw) : raw;
+    sel.forEach(r => {
+      if (r.kind === 'sec') secOf(r.key)[f] = v;
+      else if (r.kind === 'text') { const t = textById(r.id); if (t) t[f] = v; }
+      else { if (f === 'shape' && !v) return; const fr = framesArr()[r.i]; if (!fr) return; fr[f] = v; if (f === 'shape') delete fr.pts; if (f === 'zoom' && v <= 1.001) { fr.px = 0; fr.py = 0; } }
+    });
+    if (num) syncInspVal(f, v);
+    dirty = true;
+  }
+  function bindEditor() {
+    const box = $('#insp');
+    box.addEventListener('input', e => { const f = e.target.dataset.f; if (!f) return; begin(); applyField(f, e.target.value); if (e.target.tagName === 'SELECT') { end(); refreshInsp(); } });
+    box.addEventListener('change', e => { if (e.target.dataset.f) end(); });
+    box.addEventListener('click', e => {
+      const ph = e.target.closest('[data-ph]');
+      if (ph) { const r = sel[0]; if (r && r.kind === 'frame') once(() => { const fr = framesArr()[r.i]; fr.photo = ph.dataset.ph || null; fr.px = 0; fr.py = 0; }); return; }
+      const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, r = sel[0];
+      if (a === 'del') deleteSel();
+      else if (a === 'merge') mergeFrames();
+      else if (a === 'split1' || a === 'split2') splitFrame(r.i, a === 'split1');
+      else if (a === 'fwd') moveFrame(r.i, 1);
+      else if (a === 'back') moveFrame(r.i, -1);
+      else if (a === 'addframe') addFrame();
+      else if (a === 'photo') { photoMode = !photoMode; refreshInsp(); if (photoMode) toast('Drag inside the frame to move the photo. Use Photo zoom or the mouse wheel to zoom.'); }
+      else if (a === 'frames') { frameMode = true; sel = []; refreshInsp(); }
+      else if (a === 'dup') { const t = textById(r.id); if (!t) return; const id = 't' + Date.now().toString(36) + Math.floor(Math.random() * 1e4); once(() => textsArr().push(Object.assign({}, t, { id, x: t.x + 0.03, y: t.y + 0.03 }))); sel = [{ kind: 'text', id }]; refreshInsp(); }
+      else if (a === 'reset1') once(() => sel.forEach(x => { if (x.kind === 'sec') { const e2 = secOf(x.key); ['dx', 'dy', 's', 'rot'].forEach(k => delete e2[k]); } else if (x.kind === 'text') { const t = textById(x.id); if (t) { t.s = 1; t.rot = 0; } } }));
+    });
+    $('#btnAddText').addEventListener('click', addText);
+    $('#btnFrames').addEventListener('click', () => { frameMode = !frameMode; photoMode = false; sel = []; refreshInsp(); });
+    $('#btnUndo').addEventListener('click', undo);
+    $('#btnRedo').addEventListener('click', redo);
+    $('#btnResetLayout').addEventListener('click', () => { if (!edOf(false)) { toast('This size already uses the standard layout.'); return; } once(() => { delete st.edits[st.size]; }); sel = []; frameMode = false; photoMode = false; refreshInsp(); toast('Layout for this size put back to standard. Undo brings your changes back.'); });
+    $('#btnShowHidden').addEventListener('click', () => once(() => { const ed = edOf(false); if (ed && ed.sec) Object.values(ed.sec).forEach(e2 => { if (e2) delete e2.hidden; }); }));
+    $('#thumbs').addEventListener('dragstart', e => { const th = e.target.closest('.th'); if (!th || !e.dataTransfer) return; e.dataTransfer.setData('text/plain', 'photo:' + th.dataset.id); e.dataTransfer.effectAllowed = 'copy'; });
+    updEditBtns(); refreshInsp();
+  }
+  function drawOverlay(D, M) {
+    if (mode !== 'post' || !M) return;
+    const u = unitPx(D); vctx.save(); vctx.setTransform(vScale, 0, 0, vScale, 0, 0);
+    const poly = (c, col, w, dash) => { vctx.beginPath(); c.forEach((q, i) => i ? vctx.lineTo(q[0], q[1]) : vctx.moveTo(q[0], q[1])); vctx.closePath(); vctx.setLineDash(dash ? [6 * u, 4 * u] : []); vctx.lineWidth = w * u; vctx.strokeStyle = col; vctx.stroke(); };
+    if (frameMode && M.by.collage) M.frames.forEach((f, i) => { const c = frameCorners(M, i); if (c) { poly(c, 'rgba(0,0,0,0.5)', 3, false); poly(c, 'rgba(255,255,255,0.9)', 1.5, true); } });
+    sel.forEach(r => { const c = cornersOf(M, r); if (!c) return; poly(c, 'rgba(0,0,0,0.55)', 4, false); poly(c, '#2f9bff', 2, false); });
+    if (sel.length === 1) {
+      const H = handlesFor(M, D, sel[0]);
+      if (H) {
+        vctx.setLineDash([]); vctx.beginPath(); vctx.moveTo(H.top[0], H.top[1]); vctx.lineTo(H.rot[0], H.rot[1]); vctx.lineWidth = 2 * u; vctx.strokeStyle = '#2f9bff'; vctx.stroke();
+        H.c.forEach(q => { vctx.fillStyle = '#ffffff'; vctx.fillRect(q[0] - 6 * u, q[1] - 6 * u, 12 * u, 12 * u); vctx.lineWidth = 2 * u; vctx.strokeStyle = '#2f9bff'; vctx.strokeRect(q[0] - 6 * u, q[1] - 6 * u, 12 * u, 12 * u); });
+        vctx.beginPath(); vctx.arc(H.rot[0], H.rot[1], 7 * u, 0, TAU); vctx.fillStyle = '#ffffff'; vctx.fill(); vctx.stroke();
+      }
+    }
+    guides.forEach(g => { vctx.beginPath(); vctx.setLineDash([8 * u, 6 * u]); if (g[0] === 'v') { vctx.moveTo(g[1], 0); vctx.lineTo(g[1], D.H); } else { vctx.moveTo(0, g[1]); vctx.lineTo(D.W, g[1]); } vctx.lineWidth = 1.5 * u; vctx.strokeStyle = '#ff3dbb'; vctx.stroke(); });
+    vctx.restore();
+  }
+
   /* ----- music ----- */
   async function decodeAudio(blob) { const ab = await blob.arrayBuffer(); const ac = new OfflineAudioContext(2, 44100, 44100); return await ac.decodeAudioData(ab); }
   function connectMusic(ac, dest, t0, dur) {
@@ -2039,10 +2650,10 @@ const Music = (() => {
     stopListen();
     const ac = new (window.AudioContext || window.webkitAudioContext)(); const t0 = ac.currentTime + 0.12;
     connectMusic(ac, ac.destination, t0, dur);
-    musicPreview = { ac, t0 }; $('#btnPlayMusic').innerHTML = '&#9632; Stop';
+    musicPreview = { ac, t0 }; $('#btnPlayMusic').textContent = 'Stop';
     musicPreview.timer = setTimeout(stopListen, (dur + 0.6) * 1000);
   }
-  function stopListen() { if (!musicPreview) return; clearTimeout(musicPreview.timer); try { musicPreview.ac.close(); } catch (e) { } musicPreview = null; $('#btnPlayMusic').innerHTML = '&#9654; Listen'; }
+  function stopListen() { if (!musicPreview) return; clearTimeout(musicPreview.timer); try { musicPreview.ac.close(); } catch (e) { } musicPreview = null; $('#btnPlayMusic').textContent = 'Listen'; }
   function toggleListen() { if (musicPreview) stopListen(); else { if (st.musicSource === 'none') { toast('Music is set to "No music".'); return; } startListen(Math.min(st.reelDur, 30)); } }
   async function exportWav() {
     if (st.musicSource !== 'gen') { toast('Choose "Generated" music to save a WAV.'); return; }
