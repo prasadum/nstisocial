@@ -295,6 +295,7 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
       <div class="erow">
         <b class="etitle">Layout</b>
         <button id="btnAddText">Add text box</button>
+        <button id="btnAddPhoto">Add photo</button>
         <button id="btnFrames">Edit collage frames</button>
         <button id="btnUndo" title="Undo (Ctrl+Z)" disabled>Undo</button>
         <button id="btnRedo" title="Redo (Ctrl+Y)" disabled>Redo</button>
@@ -329,7 +330,7 @@ hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
       <li><b>Video clips:</b> add short videos, trim each with <i>Start here</i> and <i>End here</i>, and they play inside a frame between the photos in reels. Tick <i>Keep clip sound</i> to mix the clip's own audio over the music.</li>
       <li><b>Design:</b> pick a size, layout, theme and curves, or press <i>Surprise me</i> and <i>Ideas</i> for fresh looks.</li>
       <li><b>Text:</b> type the title, subtitle and programme label. Leave any box empty to hide it.</li>
-      <li><b>Layout:</b> in Post view, click any part of the design to move it. Drag a corner to resize it and the round handle to tilt it, and pick a shape behind it. <i>Add text box</i> adds extra text. Double-click the collage (or press <i>Edit collage frames</i>) to move, resize, merge or split single frames, choose each frame's photo, and Ctrl+drag to move the photo inside. Undo and Reset layout are next to it.</li>
+      <li><b>Layout:</b> in Post view, click any single logo, text line or photo to select it on its own. Drag it to move it, drag a corner to resize it and the round handle to tilt it, and pick a shape for it. The <i>Whole ...</i> button selects its group (logo strip, title block, footer or collage) to move all of it together. <i>Add text box</i> adds extra text and <i>Add photo</i> adds a single photo; dropping a photo from the list onto empty space does the same. Merge and Split work on selected photos, Ctrl+drag moves the picture inside a photo and the mouse wheel zooms it. Undo and Reset layout are next to it.</li>
       <li><b>Export:</b> PNG for a still post, GIF for a looping animation, Reel for a vertical video with music.</li>
     </ol>
     <p><b>Works offline.</b> Open this file in Chrome or Edge. Keep the window visible while a reel records; a 15 s reel takes about 15 s. Reels save as MP4 in current Chrome and Edge. An older browser saves WebM instead, which YouTube and VLC accept; update the browser to get MP4 for Instagram and WhatsApp.</p>
@@ -549,7 +550,7 @@ function fgColor(D) { return D.isLight ? D.th.d : '#ffffff'; }
 function computeLayout(D) {
   const { W, H, st, mn } = D;
   const m = mn * 0.05, land = W / H > 1.25, port = H / W > 1.15;
-  const hasLogos = D.logoList.length > 0 || D.editor;
+  const hasLogos = D.logoList.length > 0;
   const hasTitle = !!((st.title || '').trim() || (st.subtitle || '').trim());
   const hasLabel = !!(st.labelOn && (st.label || '').trim() && ['badge', 'tag', 'outline'].includes(st.labelStyle));
   const footH = st.footerStyle === 'none' ? 0 : (land ? H * 0.08 : H * (port ? 0.05 : 0.062));
@@ -988,9 +989,11 @@ function drawFrame(ctx, D, f, photo, k, zoom, pan) {
   ctx.restore();
   ctx.restore();
 }
+function hasCollagePhotos(D, frames) { return D.collagePhotos.length > 0 || (frames || []).some(f => f.photoId && D.allPhotos.some(p => p.id === f.photoId)); }
 function drawCollage(ctx, D, R, ph, entryT, framesIn) {
   const frames = framesIn || computeFrames(D.st.layout, R, D);
   const P = D.collagePhotos; let pi = 0; let k = 0;
+  if (!hasCollagePhotos(D, frames)) return frames; /* nothing attached: draw no empty frames */
   frames.forEach((f, i) => {
     let photo = null;
     if (f.shape !== 'film') {
@@ -999,6 +1002,7 @@ function drawCollage(ctx, D, R, ph, entryT, framesIn) {
       pi++;
     }
     const kk = entryT == null ? 1 : clamp((entryT - 0.1 - k * 0.12) / 0.55, 0, 1); k++;
+    if (!photo && f.shape !== 'film') return;
     if (f.user) {
       const w = Math.sin(ph * TAU);
       drawFrame(ctx, D, f, photo, kk, (f.zoom || 1) * (1 + 0.03 * w), [(f.px || 0) + 0.12 * w, (f.py || 0) + 0.06 * (1 - Math.cos(ph * TAU))]);
@@ -1014,7 +1018,7 @@ function drawCollage(ctx, D, R, ph, entryT, framesIn) {
 function logosGeom(D, box) {
   if (!box || box.h <= 0) return null;
   const { st } = D;
-  const items = LOGO_SLOTS.map(s => ({ id: s.id, name: s.name, img: D.logos[s.id] })).filter(o => o.img || (D.editor && o.id !== 'extra'));
+  const items = LOGO_SLOTS.map(s => ({ id: s.id, name: s.name, img: D.logos[s.id] })).filter(o => o.img);
   if (!items.length) return null;
   const pill = st.logoPill;
   let h = box.h * (pill ? 0.7 : 0.9);
@@ -1030,9 +1034,10 @@ function logosGeom(D, box) {
   else if (st.logoAlign === 'right') px = box.x + box.w - pw;
   else px = box.x + (box.w - pw) / 2;
   const ph = box.h * (pill ? 1 : 0.95), py = box.y + (box.h - ph) / 2;
+  let lx = px + padX; items.forEach((o, i) => { o.b = { x: lx, y: box.y + (box.h - h) / 2, w: ws[i], h }; lx += ws[i] + gap; });
   return { items, pill, h, ws, gap, padX, px, py, pw, ph, box: { x: px, y: py, w: pw, h: ph } };
 }
-function drawLogos(ctx, D, box, prog = 1) {
+function drawLogos(ctx, D, box, prog = 1, kid) {
   const G = logosGeom(D, box); if (!G) return;
   const { mn } = D; const { items, pill, h, ws, gap, padX, px, py, pw, ph } = G;
   ctx.save();
@@ -1048,6 +1053,7 @@ function drawLogos(ctx, D, box, prog = 1) {
     const k = clamp(prog * (1 + n * 0.35) - i * 0.35, 0, 1);
     const w = ws[i], y = box.y + (box.h - h) / 2;
     if (k > 0) {
+      const run = () => {
       ctx.save(); ctx.globalAlpha = clamp(k * 2, 0, 1);
       const sc = k < 1 ? 0.5 + 0.5 * Ease.back(k) : 1, cx = x + w / 2, cy = y + h / 2;
       ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(-cx, -cy);
@@ -1060,6 +1066,8 @@ function drawLogos(ctx, D, box, prog = 1) {
         ctx.fillText(o.name.replace(' logo', ''), x + w / 2, y + h * 0.42); ctx.font = `400 ${fs * 0.75}px Arial, sans-serif`; ctx.fillText('logo slot', x + w / 2, y + h * 0.66);
       }
       ctx.restore();
+      };
+      if (kid) kid('logo:' + o.id, { x, y, w, h }, run); else run();
     }
     x += w + gap;
   });
@@ -1120,11 +1128,19 @@ function drawTitleBlock(ctx, D, box, prog = 1, over) {
   const blockH = tH + gap + sH;
   const y0 = box.y + (box.h - blockH) / 2;
   const ax = align === 'left' ? box.x + (deco ? box.h * 0.08 : 0) : box.x + box.w / 2;
+  if (over.measure) {
+    ctx.save(); const out = {}, mw = (Q, w) => { setFont(ctx, D, Q.size, w); return Math.max(...Q.lines.map(l => ctx.measureText(l).width)); };
+    if (T) { const w = mw(T), p = T.size * 0.15; out.title = { x: (align === 'left' ? ax : ax - w / 2) - p, y: y0 - p, w: w + p * 2, h: tH + p * 2 }; }
+    if (S) { const w = mw(S, 600), p = S.size * 0.2; out.sub = { x: (align === 'left' ? ax : ax - w / 2) - p, y: y0 + tH + gap - p, w: w + p * 2, h: sH + p * 2 }; }
+    ctx.restore(); return out;
+  }
+  const showT = over.only !== 'sub', showS = over.only !== 'title';
   ctx.save();
   const tw = textAnim(ctx, box, prog, over.anim || st.anim);
   // typewriter character budget
   const totalChars = (T ? T.lines.join('').length : 0) + (S ? S.lines.join('').length : 0);
   let budget = tw == null ? Infinity : Math.floor(totalChars * tw);
+  if (!showT && T && budget !== Infinity) budget -= T.lines.join('').length;
   const take = s => { if (budget === Infinity) return s; const r = s.slice(0, Math.max(0, budget)); budget -= s.length; return r; };
   ctx.textBaseline = 'middle';
   ctx.textAlign = align === 'left' ? 'left' : 'center';
@@ -1134,25 +1150,25 @@ function drawTitleBlock(ctx, D, box, prog = 1, over) {
   const lineY = i => y0 + T.size * T.lh * (i + 0.5);
   const pad = T ? T.size * 0.45 : 0;
   const drawT = (fill, extra) => {
-    if (!T) return; setFont(ctx, D, T.size);
+    if (!T || !showT) return; setFont(ctx, D, T.size);
     T.lines.forEach((l, i) => { const s = take(l); if (!s) return; if (extra) extra(s, i); ctx.fillStyle = fill; ctx.fillText(s, ax, lineY(i)); });
   };
   const subY = y0 + tH + gap;
   const drawS = (fill, shadow) => {
-    if (!S) return; setFont(ctx, D, S.size, 600);
+    if (!S || !showS) return; setFont(ctx, D, S.size, 600);
     if (shadow) { ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = S.size * 0.4; }
     S.lines.forEach((l, i) => { const s = take(l); if (!s) return; ctx.fillStyle = fill; ctx.fillText(s, ax, subY + S.size * S.lh * (i + 0.5)); });
     ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0;
   };
   const subBand = (col, txt) => {
-    if (!S) return; setFont(ctx, D, S.size, 600);
+    if (!S || !showS) return; setFont(ctx, D, S.size, 600);
     const w = Math.max(...S.lines.map(l => ctx.measureText(l).width)) + S.size * 1.2;
     ctx.fillStyle = col; rr(ctx, leftOf(w) - (align === 'left' ? S.size * 0.6 : 0), subY - S.size * 0.2, w, sH + S.size * 0.4, S.size * 0.3); ctx.fill();
     drawS(txt, false);
   };
   switch (style) {
     case 'ribbon': {
-      if (T) {
+      if (T && showT) {
         const w = maxLW + pad * 2, x = leftOf(maxLW) - pad, y = y0 - pad * 0.45, h = tH + pad * 0.9, tail = h * 0.55, dark = mixHex(th.p, '#000000', 0.38);
         ctx.fillStyle = dark;
         ctx.beginPath(); ctx.moveTo(x + tail * 0.4, y + h * 0.28); ctx.lineTo(x - tail, y + h * 0.28); ctx.lineTo(x - tail * 0.55, y + h * 0.28 + h * 0.5); ctx.lineTo(x - tail, y + h * 1.28); ctx.lineTo(x + tail * 0.4, y + h * 1.28); ctx.fill();
@@ -1164,7 +1180,7 @@ function drawTitleBlock(ctx, D, box, prog = 1, over) {
       drawT('#ffffff'); subBand(rgba(th.d, 0.88), '#ffffff'); break;
     }
     case 'pill': {
-      if (T) { const w = maxLW + pad * 2.2, h = tH + pad; ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = h * 0.25; ctx.fillStyle = th.a; rr(ctx, leftOf(maxLW) - pad * 1.1, y0 - pad / 2, w, h, Math.min(h / 2, T.size * 0.9)); ctx.fill(); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; }
+      if (T && showT) { const w = maxLW + pad * 2.2, h = tH + pad; ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = h * 0.25; ctx.fillStyle = th.a; rr(ctx, leftOf(maxLW) - pad * 1.1, y0 - pad / 2, w, h, Math.min(h / 2, T.size * 0.9)); ctx.fill(); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; }
       drawT(th.d); drawS(fg, !D.isLight); break;
     }
     case 'outline': {
@@ -1172,29 +1188,31 @@ function drawTitleBlock(ctx, D, box, prog = 1, over) {
       drawS(fg, !D.isLight); break;
     }
     case 'gradient': {
-      if (T) { const gx = leftOf(maxLW); const g = ctx.createLinearGradient(gx, 0, gx + maxLW, 0); if (D.isLight) { g.addColorStop(0, th.p); g.addColorStop(1, th.s); } else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, th.a); g.addColorStop(1, th.p); } ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = T.size * 0.2; drawT(g); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; }
+      if (T && showT) { const gx = leftOf(maxLW); const g = ctx.createLinearGradient(gx, 0, gx + maxLW, 0); if (D.isLight) { g.addColorStop(0, th.p); g.addColorStop(1, th.s); } else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, th.a); g.addColorStop(1, th.p); } ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = T.size * 0.2; drawT(g); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; }
       drawS(fg, !D.isLight); break;
     }
     case 'neon': {
-      if (T) { ctx.shadowColor = th.a; ctx.shadowBlur = T.size * 0.5; drawT('#ffffff', (s, i) => { ctx.lineWidth = T.size * 0.05; ctx.strokeStyle = th.a; ctx.strokeText(s, ax, lineY(i)); }); budget = budget === Infinity ? budget : budget; ctx.shadowBlur = T.size * 0.2; ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; }
+      if (T && showT) { ctx.shadowColor = th.a; ctx.shadowBlur = T.size * 0.5; drawT('#ffffff', (s, i) => { ctx.lineWidth = T.size * 0.05; ctx.strokeStyle = th.a; ctx.strokeText(s, ax, lineY(i)); }); budget = budget === Infinity ? budget : budget; ctx.shadowBlur = T.size * 0.2; ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; }
       drawS(th.a, true); break;
     }
     case 'stamp': {
       const cx = box.x + box.w / 2, cy = y0 + blockH / 2; ctx.translate(cx, cy); ctx.rotate(-0.05); ctx.translate(-cx, -cy);
       const sw = Math.max(maxLW, S ? S.lines.reduce((m, l) => (setFont(ctx, D, S.size, 600), Math.max(m, ctx.measureText(l).width)), 0) : 0) + pad * 2.2;
       const x = align === 'left' ? ax - pad : cx - sw / 2, y = y0 - pad * 0.6, h = blockH + pad * 1.2;
+      if (showT && (T || !over.only)) {
       ctx.fillStyle = rgba(th.d, D.isLight ? 0.08 : 0.55); rr(ctx, x, y, sw, h, pad * 0.3); ctx.fill();
       ctx.lineWidth = (T ? T.size : 20) * 0.08; ctx.strokeStyle = D.isLight ? th.p : th.a; rr(ctx, x, y, sw, h, pad * 0.3); ctx.stroke();
       ctx.lineWidth *= 0.35; rr(ctx, x + pad * 0.25, y + pad * 0.25, sw - pad * 0.5, h - pad * 0.5, pad * 0.2); ctx.stroke();
+      }
       drawT(D.isLight ? th.p : th.a); drawS(fg, false); break;
     }
     case 'swoosh': {
       ctx.shadowColor = D.isLight ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0.4)'; ctx.shadowBlur = T ? T.size * 0.2 : 0; drawT(fg); ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0;
-      if (T) { const lw = widths[widths.length - 1], x0 = leftOf(lw), yb = y0 + tH + T.size * 0.05; ctx.beginPath(); ctx.moveTo(x0, yb); ctx.quadraticCurveTo(x0 + lw * 0.5, yb + T.size * 0.35, x0 + lw * 1.02, yb - T.size * 0.05); ctx.lineWidth = T.size * 0.11; ctx.lineCap = 'round'; ctx.strokeStyle = th.a; ctx.stroke(); }
+      if (T && showT) { const lw = widths[widths.length - 1], x0 = leftOf(lw), yb = y0 + tH + T.size * 0.05; ctx.beginPath(); ctx.moveTo(x0, yb); ctx.quadraticCurveTo(x0 + lw * 0.5, yb + T.size * 0.35, x0 + lw * 1.02, yb - T.size * 0.05); ctx.lineWidth = T.size * 0.11; ctx.lineCap = 'round'; ctx.strokeStyle = th.a; ctx.stroke(); }
       ctx.translate(0, T ? T.size * 0.25 : 0); drawS(fg, !D.isLight); break;
     }
     case 'twotone': {
-      if (T) {
+      if (T && showT) {
         setFont(ctx, D, T.size); ctx.shadowColor = D.isLight ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0.4)'; ctx.shadowBlur = T.size * 0.15;
         if (T.lines.length > 1) T.lines.forEach((l, i) => { const s = take(l); if (s) { ctx.fillStyle = i === 0 ? th.a : fg; ctx.fillText(s, ax, lineY(i)); } });
         else {
@@ -1210,17 +1228,19 @@ function drawTitleBlock(ctx, D, box, prog = 1, over) {
     case 'card': {
       const sw = Math.max(maxLW, S ? S.lines.reduce((m, l) => (setFont(ctx, D, S.size, 600), Math.max(m, ctx.measureText(l).width)), 0) : 0) + pad * 2.4;
       const x = align === 'left' ? ax - pad * 0.8 : box.x + box.w / 2 - sw / 2, y = y0 - pad * 0.7, h = blockH + pad * 1.4;
+      if (showT && (T || !over.only)) {
       ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = pad; ctx.shadowOffsetY = pad * 0.2; ctx.fillStyle = '#ffffff'; rr(ctx, x, y, sw, h, pad * 0.5); ctx.fill();
       ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       ctx.save(); rr(ctx, x, y, sw, h, pad * 0.5); ctx.clip(); ctx.fillStyle = th.p; ctx.fillRect(x, y, pad * 0.35, h); ctx.fillStyle = th.a; ctx.fillRect(x, y + h - pad * 0.15, sw, pad * 0.15); ctx.restore();
+      }
       drawT(th.d); drawS(mixHex(th.d, '#777777', 0.35), false); break;
     }
     case 'retro': {
-      if (T) { setFont(ctx, D, T.size); const o = T.size * 0.06; T.lines.forEach((l, i) => { ctx.fillStyle = th.s; ctx.fillText(l.slice(0, budget === Infinity ? l.length : Math.max(0, budget)), ax + o * 2, lineY(i) + o * 2); ctx.fillStyle = th.p; ctx.fillText(l.slice(0, budget === Infinity ? l.length : Math.max(0, budget)), ax + o, lineY(i) + o); }); }
+      if (T && showT) { setFont(ctx, D, T.size); const o = T.size * 0.06; T.lines.forEach((l, i) => { ctx.fillStyle = th.s; ctx.fillText(l.slice(0, budget === Infinity ? l.length : Math.max(0, budget)), ax + o * 2, lineY(i) + o * 2); ctx.fillStyle = th.p; ctx.fillText(l.slice(0, budget === Infinity ? l.length : Math.max(0, budget)), ax + o, lineY(i) + o); }); }
       drawT(D.isLight ? th.d : '#ffffff'); drawS(fg, !D.isLight); break;
     }
     case 'marker': {
-      if (T) { setFont(ctx, D, T.size); T.lines.forEach((l, i) => { const w = widths[i] + pad, x = leftOf(widths[i]) - pad / 2, y = lineY(i) - T.size * 0.1, h = T.size * 0.62; ctx.fillStyle = rgba(th.a, 0.95); ctx.beginPath(); ctx.moveTo(x + h * 0.2, y - h / 2); ctx.lineTo(x + w + h * 0.2, y - h / 2); ctx.lineTo(x + w - h * 0.1, y + h / 2); ctx.lineTo(x - h * 0.1, y + h / 2); ctx.fill(); }); }
+      if (T && showT) { setFont(ctx, D, T.size); T.lines.forEach((l, i) => { const w = widths[i] + pad, x = leftOf(widths[i]) - pad / 2, y = lineY(i) - T.size * 0.1, h = T.size * 0.62; ctx.fillStyle = rgba(th.a, 0.95); ctx.beginPath(); ctx.moveTo(x + h * 0.2, y - h / 2); ctx.lineTo(x + w + h * 0.2, y - h / 2); ctx.lineTo(x + w - h * 0.1, y + h / 2); ctx.lineTo(x - h * 0.1, y + h / 2); ctx.fill(); }); }
       drawT(th.d, (s, i) => { if (!D.isLight) { ctx.lineWidth = T.size * 0.06; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.strokeText(s, ax, lineY(i)); } }); drawS(fg, !D.isLight); break;
     }
     default: {
@@ -1291,7 +1311,7 @@ function drawSeal(ctx, D, cx, cy, r, prog = 1) {
   L.lines.forEach((l, i) => ctx.fillText(l, 0, (i - (L.lines.length - 1) / 2) * L.size * 1.05));
   ctx.restore();
 }
-function drawFooter(ctx, D, box, prog = 1) {
+function drawFooter(ctx, D, box, prog = 1, kid) {
   const { st, th } = D;
   if (st.footerStyle === 'none' || !box || box.h <= 0) return;
   const l1 = (st.footer || '').trim(), l2 = [st.website, st.hashtags].map(s => (s || '').trim()).filter(Boolean).join('   ');
@@ -1307,10 +1327,17 @@ function drawFooter(ctx, D, box, prog = 1) {
   const fitOne = (t, s, w) => { setFont(ctx, D, s, w); const tw = ctx.measureText(t).width; if (tw > maxW) setFont(ctx, D, s * maxW / tw, w); };
   const light = st.footerStyle !== 'bar' && D.isLight;
   if (st.footerStyle !== 'bar' && !D.isLight) { ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = box.h * 0.15; }
-  if (l1) { fitOne(l1, s1, 600); ctx.fillStyle = light ? th.d : '#ffffff'; ctx.fillText(l1, box.x + box.w / 2, box.y + box.h * (both ? 0.4 : 0.54)); }
-  if (l2) { fitOne(l2, s2, 600); ctx.fillStyle = light ? th.p : th.a; ctx.fillText(l2, box.x + box.w / 2, box.y + box.h * (both ? 0.74 : 0.54)); }
+  const line = (key, t, sz, col, yk) => {
+    const run = () => { fitOne(t, sz, 600); ctx.fillStyle = col; ctx.fillText(t, box.x + box.w / 2, box.y + box.h * yk); };
+    if (!kid) { run(); return; }
+    fitOne(t, sz, 600); const tw = ctx.measureText(t).width, fh = Math.min(sz, sz * maxW / Math.max(1, tw)) * 1.3, cy = box.y + box.h * yk;
+    kid(key, { x: box.x + box.w / 2 - tw / 2 - fh * 0.15, y: cy - fh / 2, w: tw + fh * 0.3, h: fh }, run);
+  };
+  if (l1) line('footer:l1', l1, s1, light ? th.d : '#ffffff', both ? 0.4 : 0.54);
+  if (l2) line('footer:l2', l2, s2, light ? th.p : th.a, both ? 0.74 : 0.54);
   ctx.restore();
 }
+function footerParts(ctx, D, box) { const out = {}; ctx.save(); ctx.globalAlpha = 0; drawFooter(ctx, D, box, 1, (k, b) => { out[k] = b; }); ctx.restore(); return out; }
 function drawScrim(ctx, D, b) {
   if (!b) return; const { th } = D; const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
   const c = D.isLight ? '#ffffff' : th.d; g.addColorStop(0, rgba(c, 0)); g.addColorStop(0.35, rgba(c, 0.75)); g.addColorStop(1, rgba(c, 0.92));
@@ -1353,7 +1380,7 @@ function scenePhoto(ctx, D, lt, dur, sc) {
   drawFooter(ctx, D, { x: 0, y: H - footH, w: W, h: footH }, 1);
 }
 /* ---------- editable layout: moved, scaled, tilted and shaped sections; user frames; text boxes ---------- */
-const SEC_NAMES = { logos: 'Logos', label: 'Programme label', title: 'Title', collage: 'Photo collage', footer: 'Footer', seal: 'Round seal' };
+const SEC_NAMES = { logos: 'Logo strip', label: 'Programme label', title: 'Title block', collage: 'Photo collage', footer: 'Footer', seal: 'Round seal', 'title:title': 'Title line', 'title:sub': 'Subtitle line', 'footer:l1': 'Footer line', 'footer:l2': 'Website and hashtags' };
 function mkT(box, dx, dy, s, rotDeg) {
   const ox = box.x + box.w / 2, oy = box.y + box.h / 2;
   return { ox, oy, cx: ox + dx, cy: oy + dy, s: s || 1, rot: (rotDeg || 0) * Math.PI / 180 };
@@ -1421,7 +1448,8 @@ function backedD(D, e) {
 }
 /* frames saved by the user, as fractions of the collage box */
 function frameFromUser(fr, R, D, i) {
-  const f = { user: true, src: fr, idx: i, x: R.x + fr.x * R.w, y: R.y + fr.y * R.h, w: Math.max(4, fr.w * R.w), h: Math.max(4, fr.h * R.h), rot: (fr.rot || 0) * Math.PI / 180, photoId: fr.photo || null, zoom: fr.zoom || 1, px: fr.px || 0, py: fr.py || 0 };
+  const sz = fr.s || 1, w0 = Math.max(4, fr.w * R.w * sz), h0 = Math.max(4, fr.h * R.h * sz), cx0 = R.x + (fr.x + fr.w / 2) * R.w, cy0 = R.y + (fr.y + fr.h / 2) * R.h;
+  const f = { user: true, src: fr, idx: i, x: cx0 - w0 / 2, y: cy0 - h0 / 2, w: w0, h: h0, rot: (fr.rot || 0) * Math.PI / 180, photoId: fr.photo || null, zoom: fr.zoom || 1, px: fr.px || 0, py: fr.py || 0 };
   const m = Math.min(f.w, f.h);
   switch (fr.shape) {
     case 'film': f.shape = 'film'; f.vertical = fr.vertical != null ? fr.vertical : f.h > f.w; break;
@@ -1468,12 +1496,23 @@ function postModel(ctx, D) {
     const it = Object.assign({ kind: 'sec', key, name: SEC_NAMES[key], box, e, shape: e.shape || 'none', T: mkT(box, (e.dx || 0) * W, (e.dy || 0) * H, e.s || 1, e.rot || 0) }, extra || {});
     it.hit = padBox(D, box, it.shape); items.push(it); by[key] = it; return it;
   };
-  add('collage', L.collage);
+  const ufc = userFrames(D); if (hasCollagePhotos(D, ufc ? ufc.map(fr => ({ photoId: fr.photo })) : null)) add('collage', L.collage);
   if (st.labelOn && st.labelStyle === 'stamp' && labelText(D)) { const r = D.mn * 0.12; add('seal', { x: L.collage.x + L.collage.w - r * 1.55, y: L.collage.y - r * 0.35, w: r * 2, h: r * 2 }, { r }); }
   const lg = logosGeom(D, L.logos); if (lg) add('logos', lg.box, { layoutBox: L.logos });
   const lb = L.label ? labelGeom(ctx, D, L.label, L.align) : null; if (lb) add('label', lb.box, { layoutBox: L.label });
   if (L.title) add('title', L.title);
   if (st.footerStyle !== 'none' && L.footer && L.footer.h > 0) add('footer', L.footer);
+  /* single logos and single text lines, each its own part inside its group */
+  const addKid = (pk, key, name, box) => {
+    const P = by[pk]; if (!P || !box || box.w <= 0 || box.h <= 0) return;
+    const e = secEdit(D, key) || {}; if (e.hidden) return;
+    const LT = mkT(box, (e.dx || 0) * W, (e.dy || 0) * H, e.s || 1, e.rot || 0), c = tWorld(P.T, LT.cx, LT.cy);
+    const it = { kind: 'sec', key, parent: pk, name, box, e, shape: e.shape || 'none', LT, T: { ox: LT.ox, oy: LT.oy, cx: c[0], cy: c[1], s: P.T.s * LT.s, rot: P.T.rot + LT.rot } };
+    it.hit = padBox(D, box, it.shape); items.push(it); by[key] = it;
+  };
+  if (lg && by.logos) lg.items.forEach(o => addKid('logos', 'logo:' + o.id, o.name, o.b));
+  if (by.title) { const tp = drawTitleBlock(ctx, D, L.title, 1, { align: L.align, measure: true }) || {}; addKid('title', 'title:title', 'Title line', tp.title); addKid('title', 'title:sub', 'Subtitle line', tp.sub); }
+  if (by.footer) { const fp = footerParts(ctx, D, L.footer); addKid('footer', 'footer:l1', 'Footer line', fp['footer:l1']); addKid('footer', 'footer:l2', 'Website and hashtags', fp['footer:l2']); }
   const uf = userFrames(D), R = L.collage;
   const frames = uf ? uf.map((fr, i) => frameFromUser(fr, R, D, i)) : computeFrames(st.layout, R, D);
   D.texts.forEach((t, i) => {
@@ -1482,7 +1521,7 @@ function postModel(ctx, D) {
     const it = { kind: 'text', key: t.id, idx: i, name: 'Text box', t, box, e: t, shape: t.shape || 'none', T: mkT(box, 0, 0, t.s || 1, t.rot || 0) };
     it.hit = padBox(D, box, it.shape); items.push(it);
   });
-  const noScrim = isMoved(secEdit(D, 'title')) || isMoved(secEdit(D, 'label'));
+  const noScrim = ['title', 'label', 'title:title', 'title:sub'].some(k => isMoved(secEdit(D, k)));
   return { L, items, by, frames, R, userFrames: !!uf, noScrim };
 }
 function frameT(f) { const cx = f.x + f.w / 2, cy = f.y + f.h / 2; return { ox: cx, oy: cy, cx, cy, s: 1, rot: f.rot || 0 }; }
@@ -1503,6 +1542,14 @@ function frameCorners(M, i) {
   const c = M.by.collage, f = M.frames[i]; if (!c || !f) return null; const T = frameT(f);
   return [[f.x, f.y], [f.x + f.w, f.y], [f.x + f.w, f.y + f.h], [f.x, f.y + f.h]].map(p => { const q = tWorld(T, p[0], p[1]); return tWorld(c.T, q[0], q[1]); });
 }
+/* draw one part inside its group, with its own move, size, tilt and shape */
+function kidDrawer(ctx, D, M, prog) {
+  return (key, box, fn) => {
+    const it = M.by[key];
+    if (!it) { const e = secEdit(D, key); if (!(e && e.hidden)) fn(D); return; }
+    ctx.save(); applyT(ctx, it.LT); drawBacking(ctx, D, it.hit, it.shape, it.e.fill, prog == null ? 1 : clamp(prog * 2, 0, 1)); fn(backedD(D, it.e)); ctx.restore();
+  };
+}
 function withItem(ctx, D, it, prog, fn) {
   if (!it) return;
   ctx.save(); applyT(ctx, it.T);
@@ -1519,15 +1566,19 @@ function scenePost(ctx, D, ph, entryT) {
   withItem(ctx, D, by.seal, P(0.8, 0.6), D2 => { const b = by.seal.box; drawSeal(ctx, D2, b.x + b.w / 2, b.y + b.h / 2, by.seal.r, P(0.8, 0.6)); });
   if (!M.noScrim) drawScrim(ctx, D, L.scrim);
   drawSparkles(ctx, D, ph);
-  withItem(ctx, D, by.logos, P(0, 0.9), D2 => drawLogos(ctx, D2, by.logos.layoutBox, P(0, 0.9)));
+  withItem(ctx, D, by.logos, P(0, 0.9), D2 => drawLogos(ctx, D2, by.logos.layoutBox, P(0, 0.9), kidDrawer(ctx, D2, M, P(0, 0.9))));
   withItem(ctx, D, by.label, P(0.4, 0.5), D2 => drawLabel(ctx, D2, by.label.layoutBox, P(0.4, 0.5), L.align));
-  withItem(ctx, D, by.title, P(0.3, 0.8), D2 => drawTitleBlock(ctx, D2, L.title, P(0.3, 0.8), { align: L.align }));
-  withItem(ctx, D, by.footer, P(0.6, 0.5), D2 => drawFooter(ctx, D2, L.footer, P(0.6, 0.5)));
+  withItem(ctx, D, by.title, P(0.3, 0.8), D2 => {
+    const kd = kidDrawer(ctx, D2, M, P(0.3, 0.8));
+    kd('title:title', null, D3 => drawTitleBlock(ctx, D3, L.title, P(0.3, 0.8), { align: L.align, only: 'title' }));
+    kd('title:sub', null, D3 => drawTitleBlock(ctx, D3, L.title, P(0.3, 0.8), { align: L.align, only: 'sub' }));
+  });
+  withItem(ctx, D, by.footer, P(0.6, 0.5), D2 => drawFooter(ctx, D2, L.footer, P(0.6, 0.5), kidDrawer(ctx, D2, M, P(0.6, 0.5))));
   drawCornerRibbon(ctx, D, P(0.9, 0.5));
   M.items.filter(it => it.kind === 'text').forEach(it => {
     const t = it.t, pr = P(0.5, 0.7);
     withItem(ctx, D, it, pr, D2 => {
-      if (!(t.text || '').trim() && !(t.sub || '').trim()) { drawPlaceholderText(ctx, D2, it.box); return; }
+      if (!(t.text || '').trim() && !(t.sub || '').trim()) return; /* empty text box: shown only as an outline while editing */
       drawTitleBlock(ctx, D2, it.box, pr, { title: t.text || '', sub: t.sub || '', style: t.style || 'plain', align: 'center' });
     });
   });
@@ -2338,6 +2389,20 @@ const Music = (() => {
   }
   function frameLocal(M, f, X, Y) { const c = M.by.collage; const p = tLocal(c.T, X, Y); return tLocal(frameT(f), p[0], p[1]); }
   function collLocal(M, X, Y) { return tLocal(M.by.collage.T, X, Y); }
+  /* what a click picks: parts above the collage first, then a single photo, then the whole collage */
+  function pickAt(M, D, p) {
+    const it = hitItem(M, p[0], p[1], 4 * unitPx(D));
+    if (it && it.key !== 'collage') return it;
+    const fi = M.by.collage ? hitFrame(M, p[0], p[1]) : -1;
+    if (fi >= 0) return { kind: 'frame', i: fi };
+    return it;
+  }
+  /* a move on the screen turned into a move inside the part's group (for single logos and lines) */
+  function inParent(M, key, dx, dy) {
+    const it = M.by[key], P = it && it.parent ? M.by[it.parent] : null; if (!P) return [dx, dy];
+    const c = Math.cos(-P.T.rot), s = Math.sin(-P.T.rot); return [(dx * c - dy * s) / P.T.s, (dx * s + dy * c) / P.T.s];
+  }
+  function bakeSize(fr) { const s = fr.s || 1; if (s !== 1) { const cx = fr.x + fr.w / 2, cy = fr.y + fr.h / 2; fr.w *= s; fr.h *= s; fr.x = cx - fr.w / 2; fr.y = cy - fr.h / 2; } delete fr.s; return fr; }
   function photoFor(fr, i, D) {
     let p = fr.photo ? assets.photos.find(x => x.id === fr.photo) : null;
     if (!p && D.collagePhotos.length) { let k = 0; const list = framesArr(); for (let j = 0; j < i; j++) if (list[j].shape !== 'film') k++; p = D.collagePhotos[k % D.collagePhotos.length]; }
@@ -2359,10 +2424,15 @@ const Music = (() => {
       if (type) ref = one;
     }
     const wantPhoto = photoMode || e.ctrlKey || e.metaKey || e.altKey;
+    if (!ref && !e.shiftKey && !wantPhoto) {
+      /* a whole group that is already selected keeps moving as one when dragged from anywhere inside it */
+      const g = sel.find(r => r.kind === 'sec' && r.key.indexOf(':') < 0 && (() => { const it = resolve(M, r); return it && inBox(it.hit, tLocal(it.T, p[0], p[1]), 4 * unitPx(D)); })());
+      if (g) { ref = g; type = 'move'; }
+    }
     if (!ref) {
-      const fi = (frameMode || wantPhoto) && M.by.collage ? hitFrame(M, p[0], p[1]) : -1;
-      if (fi >= 0) { if (!frameMode) { frameMode = true; updFrameBtn(); } ref = { kind: 'frame', i: fi }; type = wantPhoto ? 'pan' : 'move'; }
-      else { const it = hitItem(M, p[0], p[1], 4 * unitPx(D)); if (it) { ref = refOf(it); type = 'move'; } }
+      const pk = pickAt(M, D, p);
+      if (pk && pk.kind === 'frame') { if (!frameMode) { frameMode = true; updFrameBtn(); } ref = pk; type = wantPhoto ? 'pan' : 'move'; }
+      else if (pk) { ref = refOf(pk); type = 'move'; }
       if (!ref) { if (sel.length) { sel = []; refreshInsp(); } dirty = true; return; }
       if (e.shiftKey) { const k = sel.findIndex(r => sameRef(r, ref)); if (k >= 0) { sel.splice(k, 1); refreshInsp(); dirty = true; return; } if (sel.length && sel[0].kind !== ref.kind) sel = []; sel.push(ref); }
       else if (!sel.some(r => sameRef(r, ref))) sel = [ref];
@@ -2395,7 +2465,7 @@ const Music = (() => {
         }
       }
       drag.orig.forEach(({ r, v }) => {
-        if (r.kind === 'sec') { const e2 = secOf(r.key); e2.dx = v.dx + (dX + sx) / W; e2.dy = v.dy + (dY + sy) / Hh; }
+        if (r.kind === 'sec') { const e2 = secOf(r.key), q = inParent(M, r.key, dX + sx, dY + sy); e2.dx = v.dx + q[0] / W; e2.dy = v.dy + q[1] / Hh; }
         else if (r.kind === 'text') { const t = textById(r.id); t.x = v.x + (dX + sx) / W; t.y = v.y + (dY + sy) / Hh; }
         else { const a = collLocal(M, ...drag.p0), b = collLocal(M, ...p), fr = framesArr()[r.i]; fr.x = v.x + (b[0] - a[0]) / M.R.w; fr.y = v.y + (b[1] - a[1]) / M.R.h; }
       });
@@ -2405,8 +2475,8 @@ const Music = (() => {
         const f = drag.f0, q = frameLocal(M, f, p[0], p[1]), q0 = frameLocal(M, f, ...drag.p0), fcx = f.x + f.w / 2, fcy = f.y + f.h / 2;
         let kx = Math.abs(q[0] - fcx) / Math.max(1, Math.abs(q0[0] - fcx)), ky = Math.abs(q[1] - fcy) / Math.max(1, Math.abs(q0[1] - fcy));
         if (e.shiftKey || ['circle', 'hex'].includes(drag.o.shape)) kx = ky = Math.max(kx, ky);
-        const nw = Math.max(D.mn * 0.05, f.w * kx), nh = Math.max(D.mn * 0.05, f.h * ky), fr = framesArr()[r.i];
-        fr.w = nw / M.R.w; fr.h = nh / M.R.h; fr.x = (fcx - nw / 2 - M.R.x) / M.R.w; fr.y = (fcy - nh / 2 - M.R.y) / M.R.h;
+        const nw = Math.max(D.mn * 0.05, f.w * kx), nh = Math.max(D.mn * 0.05, f.h * ky), fr = framesArr()[r.i], fs = fr.s || 1;
+        fr.w = nw / (M.R.w * fs); fr.h = nh / (M.R.h * fs); fr.x = (fcx - M.R.x) / M.R.w - fr.w / 2; fr.y = (fcy - M.R.y) / M.R.h - fr.h / 2;
       } else {
         const c = drag.center, d0 = Math.hypot(drag.p0[0] - c[0], drag.p0[1] - c[1]) || 1, d1 = Math.hypot(p[0] - c[0], p[1] - c[1]);
         const s = clamp(drag.o.s * d1 / d0, 0.2, 4); if (r.kind === 'sec') secOf(r.key).s = Math.round(s * 100) / 100; else textById(r.id).s = Math.round(s * 100) / 100;
@@ -2447,8 +2517,7 @@ const Music = (() => {
     const H = sel.length === 1 ? handlesFor(M, D, sel[0]) : null;
     if (H && Math.hypot(p[0] - H.rot[0], p[1] - H.rot[1]) <= H.r * 1.4) cur = 'grab';
     else if (H && H.c.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) <= H.r * 1.4)) cur = 'nwse-resize';
-    else if ((frameMode || e.ctrlKey) && M.by.collage && hitFrame(M, p[0], p[1]) >= 0) cur = (photoMode || e.ctrlKey || e.altKey) ? 'grab' : 'move';
-    else if (hitItem(M, p[0], p[1], 4 * unitPx(D))) cur = 'move';
+    else { const pk = pickAt(M, D, p); if (pk) cur = pk.kind === 'frame' && (photoMode || e.ctrlKey || e.altKey) ? 'grab' : 'move'; }
     view.style.cursor = cur;
   }
   view.addEventListener('dragover', e => { if (mode === 'post') e.preventDefault(); });
@@ -2456,7 +2525,7 @@ const Music = (() => {
     if (mode !== 'post') return; e.preventDefault();
     const id = ((e.dataTransfer && e.dataTransfer.getData('text/plain')) || '').replace(/^photo:/, ''); if (!assets.photos.some(p => p.id === id)) return;
     const { D, M } = getModel(); const p = toDesign(e, D); const fi = M.by.collage ? hitFrame(M, p[0], p[1]) : -1;
-    if (fi < 0) { toast('Drop the photo onto a collage frame.'); return; }
+    if (fi < 0) { addPhoto(id, p); return; }
     once(() => { const fr = framesArr()[fi]; if (fr.shape === 'film') return; fr.photo = id; fr.px = 0; fr.py = 0; });
     frameMode = true; updFrameBtn(); sel = [{ kind: 'frame', i: fi }]; refreshInsp();
   });
@@ -2474,7 +2543,7 @@ const Music = (() => {
       e.preventDefault(); const st2 = e.shiftKey ? 0.02 : 0.003, [ax, ay] = arrows[k]; begin();
       const { M } = getModel();
       sel.forEach(r => {
-        if (r.kind === 'sec') { const e2 = secOf(r.key); e2.dx = (e2.dx || 0) + ax * st2; e2.dy = (e2.dy || 0) + ay * st2; }
+        if (r.kind === 'sec') { const e2 = secOf(r.key), W0 = lastWH().W, H0 = lastWH().H, q = inParent(M, r.key, ax * st2 * W0, ay * st2 * H0); e2.dx = (e2.dx || 0) + q[0] / W0; e2.dy = (e2.dy || 0) + q[1] / H0; }
         else if (r.kind === 'text') { const t = textById(r.id); t.x += ax * st2; t.y += ay * st2; }
         else { const fr = framesArr()[r.i]; fr.x += ax * st2 * lastWH().W / M.R.w; fr.y += ay * st2 * lastWH().H / M.R.h; }
       });
@@ -2503,7 +2572,7 @@ const Music = (() => {
   }
   function splitFrame(i, across) {
     once(() => {
-      const list = framesArr(), f = list[i], { M } = getModel(), D = buildD(st, assets, true);
+      const list = framesArr(), f = bakeSize(list[i]), { M } = getModel(), D = buildD(st, assets, true);
       const g = (D.mn * 0.02) / (across ? M.R.w : M.R.h);
       const a = Object.assign({}, f), b = Object.assign({}, f, { photo: null, px: 0, py: 0, zoom: 1 });
       if (['circle', 'hex', 'poly'].includes(f.shape)) { a.shape = 'rect'; b.shape = 'rect'; delete a.pts; delete b.pts; }
@@ -2518,7 +2587,7 @@ const Music = (() => {
   function mergeFrames() {
     const idx = sel.filter(r => r.kind === 'frame').map(r => r.i).sort((a, b) => a - b); if (idx.length < 2) return;
     once(() => {
-      const list = framesArr(), fs = idx.map(i => list[i]);
+      const list = framesArr(), fs = idx.map(i => bakeSize(list[i]));
       const x0 = Math.min(...fs.map(f => f.x)), y0 = Math.min(...fs.map(f => f.y)), x1 = Math.max(...fs.map(f => f.x + f.w)), y1 = Math.max(...fs.map(f => f.y + f.h));
       const first = fs.find(f => f.shape !== 'film') || fs[0];
       const m = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, rot: 0, shape: ['poly', 'film'].includes(first.shape) ? 'rect' : first.shape, photo: first.photo || null, zoom: 1, px: 0, py: 0 };
@@ -2530,6 +2599,20 @@ const Music = (() => {
   }
   function addFrame() {
     let i = 0; once(() => { const list = framesArr(); list.push({ x: 0.3, y: 0.3, w: 0.4, h: 0.35, rot: 0, shape: 'rounded', photo: null, zoom: 1, px: 0, py: 0 }); i = list.length - 1; });
+    frameMode = true; updFrameBtn(); sel = [{ kind: 'frame', i }]; refreshInsp();
+  }
+  /* a single photo of its own, placed at a point on the post (the centre by default) */
+  function addPhoto(id, at) {
+    if (!assets.photos.length) { toast('Add a photo first with "Add photos".'); return; }
+    let i = 0;
+    once(() => {
+      const list = framesArr(), { D, M } = getModel(), used = new Set(list.map(x => x.photo).filter(Boolean));
+      const pid = id || (assets.photos.find(p => p.use && !used.has(p.id)) || assets.photos.find(p => !used.has(p.id)) || assets.photos[0]).id;
+      const q = collLocal(M, ...(at || [D.W / 2, D.H / 2])), side = D.mn * 0.34, w = side / M.R.w, h = side / M.R.h;
+      list.push({ x: (q[0] - M.R.x) / M.R.w - w / 2, y: (q[1] - M.R.y) / M.R.h - h / 2, w, h, rot: 0, shape: 'rounded', photo: pid, zoom: 1, px: 0, py: 0 });
+      i = list.length - 1;
+    });
+    if (mode !== 'post') setMode('post');
     frameMode = true; updFrameBtn(); sel = [{ kind: 'frame', i }]; refreshInsp();
   }
   function moveFrame(i, d) {
@@ -2549,8 +2632,8 @@ const Music = (() => {
   function refreshInsp() {
     const box = $('#insp'), hint = $('#ehint'); if (!box) return;
     validateSel(); updEditBtns(); updFrameBtn();
-    if (hint) hint.textContent = frameMode ? 'Frames: click a frame (Shift+click for more), drag to move, corner to resize, round handle to tilt. Ctrl+drag moves the photo inside, the mouse wheel zooms it. Drag a photo from the list onto a frame.'
-      : 'Click any part of the design to move it. Drag a corner to resize it and the round handle to tilt it. Double-click the collage to edit single frames.';
+    if (hint) hint.textContent = frameMode ? 'Photos: click a photo (Shift+click for more), drag to move, corner to resize, round handle to tilt. Ctrl+drag moves the picture inside, the mouse wheel zooms it. Drag a photo from the list onto a frame to swap it, or onto empty space to add it.'
+      : 'Click any single logo, text line or photo to move it on its own. Drag a corner to resize it and the round handle to tilt it, and pick a shape for it. The "Whole ..." button selects its group, to move all of it together.';
     if (!sel.length) { box.hidden = true; box.innerHTML = ''; return; }
     box.hidden = false; const { M } = getModel(); let h = '';
     const r = sel[0];
@@ -2559,14 +2642,14 @@ const Music = (() => {
       const fr = list ? list[r.i] : null, f = M.frames[r.i];
       const shape = fr ? fr.shape : (f.polaroid ? 'polaroid' : f.shape === 'poly' ? 'slant' : f.shape);
       if (sel.length > 1) {
-        h = `<b class="en">${sel.length} frames</b><button data-a="merge">Merge into one</button><label class="ef">Shape<select data-f="shape">${opt(FRAME_SHAPES, '')}<option value="" selected>Change all to...</option></select></label><button data-a="del" class="ghost">Delete</button><button data-a="addframe">Add frame</button>`;
+        h = `<b class="en">${sel.length} photos</b><button data-a="merge">Merge into one</button><label class="ef">Shape<select data-f="shape">${opt(FRAME_SHAPES, '')}<option value="" selected>Change all to...</option></select></label><button data-a="del" class="ghost">Delete</button><button data-a="addframe">Add photo</button>`;
       } else {
         const z = fr ? fr.zoom || 1 : 1, rot = fr ? fr.rot || 0 : Math.round((f.rot || 0) * 180 / Math.PI);
         const cur = fr ? fr.photo : f.photoId;
         const ph = `<div class="pickph"><span>Photo:</span><button data-ph="" class="${cur ? '' : 'on'}">Auto</button>${assets.photos.map((p, k) => `<img src="${p.url}" data-ph="${p.id}" class="${cur === p.id ? 'on' : ''}" title="Photo ${k + 1}" alt="Photo ${k + 1}" draggable="false">`).join('')}</div>`;
-        h = `<b class="en">Frame ${r.i + 1} of ${M.frames.length}</b><label class="ef">Shape<select data-f="shape">${opt(FRAME_SHAPES, shape === 'poly' ? '' : shape)}${shape === 'poly' ? '<option value="" selected>Layout shape</option>' : ''}</select></label>`
-          + rng('rot', 'Tilt', -45, 45, 1, rot) + rng('zoom', 'Photo zoom', 1, 4, 0.05, z)
-          + `<button data-a="photo" class="${photoMode ? 'on' : ''}">${photoMode ? 'Moving photo' : 'Move photo'}</button><button data-a="split1">Split across</button><button data-a="split2">Split down</button><button data-a="fwd">Bring forward</button><button data-a="back">Send back</button><button data-a="addframe">Add frame</button><button data-a="del" class="ghost">Delete</button>` + ph;
+        h = `<b class="en">Photo ${r.i + 1} of ${M.frames.length}</b><label class="ef">Shape<select data-f="shape">${opt(FRAME_SHAPES, shape === 'poly' ? '' : shape)}${shape === 'poly' ? '<option value="" selected>Layout shape</option>' : ''}</select></label>`
+          + rng('fs', 'Size', 0.3, 3, 0.01, fr ? fr.s || 1 : 1) + rng('rot', 'Tilt', -180, 180, 1, rot) + rng('zoom', 'Photo zoom', 1, 4, 0.05, z) + `<button data-a="whole">Whole collage</button>`
+          + `<button data-a="photo" class="${photoMode ? 'on' : ''}">${photoMode ? 'Moving photo' : 'Move photo'}</button><button data-a="split1">Split across</button><button data-a="split2">Split down</button><button data-a="fwd">Bring forward</button><button data-a="back">Send back</button><button data-a="addframe">Add photo</button><button data-a="del" class="ghost">Delete</button>` + ph;
       }
     } else if (sel.length > 1) {
       h = `<b class="en">${sel.length} parts selected</b><span class="ehint2">Drag any of them to move them together.</span><button data-a="reset1">Put back</button>`;
@@ -2577,18 +2660,18 @@ const Music = (() => {
         + rng('s', 'Size', 0.2, 4, 0.01, t.s || 1) + rng('rot', 'Tilt', -180, 180, 1, t.rot || 0) + `<button data-a="dup">Duplicate</button><button data-a="del" class="ghost">Delete</button>`;
     } else {
       const it = resolve(M, r), e2 = (it && it.e) || {};
-      h = `<b class="en">${SEC_NAMES[r.key] || r.key}</b><label class="ef">Shape<select data-f="shape">${opt(SEC_SHAPES, e2.shape || 'none')}</select></label><label class="ef">Fill<select data-f="fill">${opt(SEC_FILLS, e2.fill || 'glass')}</select></label>`
+      h = `<b class="en">${(it && it.name && it.parent ? it.name : SEC_NAMES[r.key]) || r.key}</b><label class="ef">Shape<select data-f="shape">${opt(SEC_SHAPES, e2.shape || 'none')}</select></label><label class="ef">Fill<select data-f="fill">${opt(SEC_FILLS, e2.fill || 'glass')}</select></label>`
         + rng('s', 'Size', 0.2, 4, 0.01, e2.s || 1) + rng('rot', 'Tilt', -180, 180, 1, e2.rot || 0)
-        + (r.key === 'collage' ? `<button data-a="frames">Edit frames</button>` : '') + `<button data-a="reset1">Put back</button><button data-a="del" class="ghost">Hide</button>`;
+        + (r.key === 'collage' ? `<button data-a="frames">Edit frames</button>` : '') + (it && it.parent ? `<button data-a="parent">Whole ${(SEC_NAMES[it.parent] || '').toLowerCase()}</button>` : '') + `<button data-a="reset1">Put back</button><button data-a="del" class="ghost">Hide</button>`;
     }
     box.innerHTML = h;
   }
   function applyField(f, raw) {
-    const num = ['s', 'rot', 'zoom'].includes(f), v = num ? parseFloat(raw) : raw;
+    const num = ['s', 'rot', 'zoom', 'fs'].includes(f), v = num ? parseFloat(raw) : raw;
     sel.forEach(r => {
       if (r.kind === 'sec') secOf(r.key)[f] = v;
       else if (r.kind === 'text') { const t = textById(r.id); if (t) t[f] = v; }
-      else { if (f === 'shape' && !v) return; const fr = framesArr()[r.i]; if (!fr) return; fr[f] = v; if (f === 'shape') delete fr.pts; if (f === 'zoom' && v <= 1.001) { fr.px = 0; fr.py = 0; } }
+      else { if (f === 'shape' && !v) return; const fr = framesArr()[r.i]; if (!fr) return; if (f === 'fs') { fr.s = v; return; } fr[f] = v; if (f === 'shape') delete fr.pts; if (f === 'zoom' && v <= 1.001) { fr.px = 0; fr.py = 0; } }
     });
     if (num) syncInspVal(f, v);
     dirty = true;
@@ -2606,13 +2689,16 @@ const Music = (() => {
       else if (a === 'split1' || a === 'split2') splitFrame(r.i, a === 'split1');
       else if (a === 'fwd') moveFrame(r.i, 1);
       else if (a === 'back') moveFrame(r.i, -1);
-      else if (a === 'addframe') addFrame();
+      else if (a === 'addframe') addPhoto();
+      else if (a === 'parent') { const { M } = getModel(), it = M.by[r.key]; if (it && it.parent) { sel = [{ kind: 'sec', key: it.parent }]; refreshInsp(); dirty = true; } }
+      else if (a === 'whole') { sel = [{ kind: 'sec', key: 'collage' }]; refreshInsp(); dirty = true; }
       else if (a === 'photo') { photoMode = !photoMode; refreshInsp(); if (photoMode) toast('Drag inside the frame to move the photo. Use Photo zoom or the mouse wheel to zoom.'); }
       else if (a === 'frames') { frameMode = true; sel = []; refreshInsp(); }
       else if (a === 'dup') { const t = textById(r.id); if (!t) return; const id = 't' + Date.now().toString(36) + Math.floor(Math.random() * 1e4); once(() => textsArr().push(Object.assign({}, t, { id, x: t.x + 0.03, y: t.y + 0.03 }))); sel = [{ kind: 'text', id }]; refreshInsp(); }
       else if (a === 'reset1') once(() => sel.forEach(x => { if (x.kind === 'sec') { const e2 = secOf(x.key); ['dx', 'dy', 's', 'rot'].forEach(k => delete e2[k]); } else if (x.kind === 'text') { const t = textById(x.id); if (t) { t.s = 1; t.rot = 0; } } }));
     });
     $('#btnAddText').addEventListener('click', addText);
+    $('#btnAddPhoto').addEventListener('click', () => addPhoto());
     $('#btnFrames').addEventListener('click', () => { frameMode = !frameMode; photoMode = false; sel = []; refreshInsp(); });
     $('#btnUndo').addEventListener('click', undo);
     $('#btnRedo').addEventListener('click', redo);
@@ -2626,6 +2712,7 @@ const Music = (() => {
     const u = unitPx(D); vctx.save(); vctx.setTransform(vScale, 0, 0, vScale, 0, 0);
     const poly = (c, col, w, dash) => { vctx.beginPath(); c.forEach((q, i) => i ? vctx.lineTo(q[0], q[1]) : vctx.moveTo(q[0], q[1])); vctx.closePath(); vctx.setLineDash(dash ? [6 * u, 4 * u] : []); vctx.lineWidth = w * u; vctx.strokeStyle = col; vctx.stroke(); };
     if (frameMode && M.by.collage) M.frames.forEach((f, i) => { const c = frameCorners(M, i); if (c) { poly(c, 'rgba(0,0,0,0.5)', 3, false); poly(c, 'rgba(255,255,255,0.9)', 1.5, true); } });
+    M.items.forEach(it => { if (it.kind === 'text' && !(it.t.text || '').trim() && !(it.t.sub || '').trim()) { vctx.save(); applyT(vctx, it.T); drawPlaceholderText(vctx, D, it.box); vctx.restore(); } });
     sel.forEach(r => { const c = cornersOf(M, r); if (!c) return; poly(c, 'rgba(0,0,0,0.55)', 4, false); poly(c, '#2f9bff', 2, false); });
     if (sel.length === 1) {
       const H = handlesFor(M, D, sel[0]);
